@@ -1,210 +1,275 @@
-import React from 'react'
-import Link from 'next/link'
-import 'react-slideshow-image/dist/styles.css'
-import { Fade } from 'react-slideshow-image';
-import is1 from '../public/is1.jpg'
-import is2 from '../public/is2.jpg'
-import is3 from '../public/is3.jpg'
-import { Signika_Negative } from '@next/font/google';
-import db from "../utils/firebase";
-import { useState } from "react";
-import { addDoc, collection } from 'firebase/firestore';
-import Modal from 'react-modal';
-import { FaCheck, FaWindowClose } from 'react-icons/fa';
+'use client';
 
-const themeFontBold = Signika_Negative({ weight: ['600'], subsets: ['latin'] });
-const themeFont = Signika_Negative({ weight : ['400'], subsets: ['latin'] });
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { CheckCircle2, Instagram, Loader2 } from 'lucide-react';
+import { subscribeToNewsletter } from '@/lib/firebase';
+import { SITE_CONFIG } from '@/lib/constants';
+import type { Dictionary } from '@/lib/i18n/dictionaries';
+import type { Locale } from '@/lib/i18n/config';
+import { cn } from '@/lib/utils';
+import Dialog from './Dialog';
+import KapsyLogo from './KapsyLogo';
 
-function Footer() {
-    const [email, setEmail] = useState<string>('')
-    const [modalIsOpen, setIsOpen] = useState<boolean>(false);
-
-    function openModal() {
-      setIsOpen(true);
-    }
-  
-    function closeModal() {
-      setIsOpen(false);
-    }
-
-    const handleSubmitAsync = async (e:any) => {
-        e.preventDefault()
-        const collectionRef = collection(db, "newsletter")
-        const payload = {email: email}
-        console.log(payload)
-        try{
-            const newDoc = await addDoc(collectionRef, payload)
-            openModal()
-            setEmail('')
-        }
-        catch(err){
-            console.error("writeToDB failed. reason :", err)
-        }
-    }
-
-    const handleEmailChange = (event:any) => {
-        setEmail(event.target.value);
-      };
-
-    
-      
-    const properties = {
-        prevArrow: <></>,
-        nextArrow: <></>
-    }
-
-    const fadeImages = [
-        {
-            url: is1.src,
-        },
-        {
-            url : is2.src,
-        },
-        {
-            url : is3.src,
-        }
-      ];
-
-  return (
-    <div className='h-screen w full flex flex-col bg-white'>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="#1E3A8A" fillOpacity="1" d="M0,224L80,240C160,256,320,288,480,266.7C640,245,800,171,960,165.3C1120,160,1280,224,1360,256L1440,288L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z"></path></svg>
-        <div className='bg-blue-900  w-full flex-grow grid grid-rows-5'>
-            <div className='row-start-1 row-end-4 flex items-start justify-around px-40 '>
-                <Link className='transition ease-in-out delay-50 bg-white hover:bg-red-300 duration-500
-                cursor-pointer rounded-3xl p-3 flex w-fit gap-5' href="https://instagram.com/kapsy_shop" target='_blank'>
-                    <div  className='w-20 h-20 bg-slate-600 rounded-3xl overflow-hidden'>
-                        <Fade {...properties}>
-                            {fadeImages.map((fadeImage, index) => (
-                                <div key={index}>
-                                <img style={{ width: '100%' }} src={fadeImage.url} />
-                            </div>
-                            ))}
-                        </Fade>
-                    </div>
-                    <div className='py-2 flex flex-col justify-center mr-2 text-blue-900' >
-                        <p className='text-sm'>Follow our Instagram</p>
-                        <p className='font-bold text-xl'>@kapsy_shop</p>
-                    </div>
-                </Link>
-                <div>
-                    <span className={'text-white '.concat(themeFont.className)}>Brand</span>
-                    <ul className='mt-2 w-32 flex flex-col gap-2'>
-                        <li>
-                            <Link className={'text-white font-bold text-xl  '.concat(themeFontBold.className)} 
-                            href="products" >
-                                <p>Products</p>
-                            </Link>
-                        </li>
-                        <li>
-                            <Link className={'text-white font-bold text-xl  '.concat(themeFontBold.className)} 
-                            href="contactus" >
-                                <p>Contact Us</p>
-                            </Link>
-                        </li>
-                        <li>
-                            <Link className={'text-white font-bold text-xl  '.concat(themeFontBold.className)} 
-                            href="about" >
-                                <p>About</p>
-                            </Link>
-                        </li>
-                    </ul>
-                </div>
-                <div>
-                    <span className= {'text-white '.concat(themeFont.className)}>Info</span>
-                    <ul className='mt-2 w-32 flex flex-col gap-2'>
-                        <li>
-                            <Link className={'text-white font-bold text-xl  '.concat(themeFontBold.className)} 
-                            href="privacy" >
-                                <p>Privacy</p>
-                            </Link>
-                        </li>
-                        <li>
-                            <Link className={'text-white font-bold text-xl  '.concat(themeFontBold.className)} 
-                            href="terms" >
-                                Terms of Use
-                            </Link>
-                        </li>
-                        <li>
-                            <Link className={'text-white font-bold text-xl leading-3 mt-3 '.concat(themeFontBold.className)} 
-                            href="shipping" >
-                                Shipping and Returns
-                            </Link>
-                        </li>
-                        <li>
-                            <Link className={'text-white font-bold text-xl leading-3 mt-3 '.concat(themeFontBold.className)} 
-                            href="payment" >
-                                Payment Policies
-                            </Link>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <div className='row-start-4 row-end-6 border-t-[1px] border-white px-10 flex justify-between items-end py-6'>
-                <div className={'text-white text-sm '.concat(themeFont.className)}>Made by <Link className='font-bold underline' href="https://github.com/youneshallab" target='_blank'>Younes Hallab</Link></div>
-                <div className='text-white w-80 mx-24'>
-                    <form onSubmit={(e)=>handleSubmitAsync(e)}>
-                        <label className={'flex flex-col '.concat(themeFont.className)}>
-                            <span className='mb-1'>Subscribe to Newsletter</span>
-                                <div className='flex border-b-2 border-white  '>
-                                    <input style={{ backgroundColor: '#1E3A8A' }} className=" grow px-1 pb-[1px] outline-none 
-                                    focus-within:bg-transparent focus:bg-slate-500 rounded text-white bg-blue-900" 
-                                    type="email" name="email" placeholder="Enter your email" value={email} onChange={(event)=>handleEmailChange(event)}></input>
-                                    <button className='font-bold mx-1 cursor-pointer' type="submit" >OK</button>
-                                </div>
-                            <span className='mt-1 text-sm text-slate-400'>Get notified for new arrivals exclusive access and more !</span>
-                        </label>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <Modal
-          isOpen={modalIsOpen}
-          onRequestClose={closeModal}
-          style={{
-            overlay: {
-              position: 'fixed',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundColor: 'rgba(0, 0, 0, 0.50)'
-            },
-            content: {
-              top: '50%',
-              left: '50%',
-              right: 'auto',
-              bottom: 'auto',
-              marginRight: '-50%',
-              transform: 'translate(-50%, -50%)',
-              height: '40%',
-              width: '40%',
-            }
-          }}
-          contentLabel="Example Modal"
-          className={""}
-        >
-          <div className='flex flex-col h-full justify-between'>
-            <div className={`flex flex-row text-lg justify-between ${themeFont.className.toString()} text-blue-900`}>
-              <div className='flex gap-2 items-center'>
-                <p>Subscription successful</p>
-                <FaCheck className=' text-green-700'></FaCheck>
-              </div>
-              <FaWindowClose onClick={closeModal} className='text-blue-900 hover:text-sky-700 cursor-pointer'></FaWindowClose>
-            </div>
-            <div className={`text-center ${themeFont.className.toString()} text-blue-900`}>
-            You&apos;re all set! Thanks for subscribing. Prepare to stay in the loop with our latest news and promotions.
-            </div>
-            <button onClick={closeModal}
-              className={'z-30  bg-blue-900 text-xl text-white hover:drop-shadow-xl hover:bottom-[1px] relative'+
-              '  py-2 px-6 self-center justify-self-end place-self-end mt-1 w-min rounded-3xl '+
-              ' text-center cursor-pointer '.concat(themeFont.className)} >
-                Fermer
-            </button>
-          </div>
-        </Modal>
-    </div>
-  )
+interface FooterProps {
+  locale: Locale;
+  dict: Dictionary['footer'];
+  infoNav: Dictionary['infoNav'];
+  shopLabel: string;
 }
 
-export default Footer
+const INSTAGRAM_PREVIEWS = ['/is1.jpg', '/is2.jpg', '/is3.jpg'];
+
+export default function Footer({ locale, dict, infoNav, shopLabel }: FooterProps) {
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % INSTAGRAM_PREVIEWS.length);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+
+    setSubmitting(true);
+    setError(null);
+    try {
+      await subscribeToNewsletter(email);
+      setEmail('');
+      setModalOpen(true);
+    } catch (err) {
+      console.error('[footer] Newsletter subscription failed:', err);
+      setError(dict.newsletterError);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <footer className="mt-16 w-full bg-white">
+      {/* Decorative Wave Transition */}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 1440 160"
+        preserveAspectRatio="none"
+        className="block h-12 w-full translate-y-px sm:h-20 lg:h-24"
+        aria-hidden="true"
+      >
+        <path
+          fill="#1E3A8A"
+          d="M0,96L80,106.7C160,117,320,139,480,128C640,117,800,75,960,69.3C1120,64,1280,96,1360,112L1440,128L1440,160L0,160Z"
+        />
+      </svg>
+
+      <div className="bg-brand-900 text-white">
+        <div className="mx-auto max-w-[1440px] px-4 pb-12 pt-10 sm:px-6 lg:px-10 lg:pt-14">
+          {/* Top Grid */}
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+            {/* Brand & Instagram Card */}
+            <div className="md:col-span-5 lg:col-span-5">
+              <Link
+                href={`/${locale}`}
+                aria-label={SITE_CONFIG.brandName}
+                className="inline-block rounded-lg focus-ring"
+              >
+                <KapsyLogo variant="dark" size="md" />
+              </Link>
+
+              <a
+                href={SITE_CONFIG.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-5 flex w-full items-center gap-4 rounded-2xl bg-white p-3 text-brand-900 shadow-lg transition-all hover:-translate-y-0.5 hover:bg-sky-50 sm:max-w-xs focus-ring"
+              >
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-200">
+                  {INSTAGRAM_PREVIEWS.map((src, idx) => (
+                    <Image
+                      key={src}
+                      src={src}
+                      alt={`${SITE_CONFIG.instagramHandle} preview ${idx + 1}`}
+                      fill
+                      sizes="64px"
+                      className={cn(
+                        'object-cover transition-opacity duration-700',
+                        idx === activeSlide ? 'opacity-100' : 'opacity-0'
+                      )}
+                    />
+                  ))}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                    <Instagram className="h-3.5 w-3.5 text-pink-600" />
+                    <span>{dict.followInstagram}</span>
+                  </p>
+                  <p className="truncate text-lg font-bold text-brand-900 group-hover:text-sky-700">
+                    {SITE_CONFIG.instagramHandle}
+                  </p>
+                </div>
+              </a>
+            </div>
+
+            {/* Brand & Info Link Columns (2-col on mobile, separate cols on md+) */}
+            <div className="grid grid-cols-2 gap-8 md:contents">
+              {/* Brand Links */}
+              <div className="md:col-span-3 lg:col-span-2">
+                <h3 className="text-xs font-semibold uppercase tracking-widest text-sky-300">
+                  {dict.brandHeading}
+                </h3>
+                <ul className="mt-4 space-y-2.5 text-base font-semibold">
+                  <li>
+                    <Link
+                      href={`/${locale}/products`}
+                      className="text-white/90 transition-colors hover:text-sky-300"
+                    >
+                      {shopLabel}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href={`/${locale}/about`}
+                      className="text-white/90 transition-colors hover:text-sky-300"
+                    >
+                      {infoNav.about}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href={`/${locale}/contactus`}
+                      className="text-white/90 transition-colors hover:text-sky-300"
+                    >
+                      {infoNav.contactus}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Info / Policy Links */}
+              <div className="md:col-span-4 lg:col-span-2">
+                <h3 className="text-xs font-semibold uppercase tracking-widest text-sky-300">
+                  {dict.infoHeading}
+                </h3>
+                <ul className="mt-4 space-y-2.5 text-base font-semibold">
+                  <li>
+                    <Link
+                      href={`/${locale}/privacy`}
+                      className="text-white/90 transition-colors hover:text-sky-300"
+                    >
+                      {infoNav.privacy}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href={`/${locale}/terms`}
+                      className="text-white/90 transition-colors hover:text-sky-300"
+                    >
+                      {infoNav.terms}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href={`/${locale}/shipping`}
+                      className="text-white/90 transition-colors hover:text-sky-300"
+                    >
+                      {infoNav.shipping}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href={`/${locale}/payment`}
+                      className="text-white/90 transition-colors hover:text-sky-300"
+                    >
+                      {infoNav.payment}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Newsletter */}
+            <div className="md:col-span-12 lg:col-span-3">
+              <h3 className="text-xs font-semibold uppercase tracking-widest text-sky-300">
+                {dict.newsletterHeading}
+              </h3>
+              <form onSubmit={handleSubmit} className="mt-4">
+                <div className="flex items-center overflow-hidden rounded-full border border-white/25 bg-white/10 p-1 focus-within:border-sky-300 focus-within:bg-white/15">
+                  <label htmlFor="newsletter-email" className="sr-only">
+                    {dict.newsletterHeading}
+                  </label>
+                  <input
+                    id="newsletter-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={dict.newsletterPlaceholder}
+                    className="w-full min-w-0 bg-transparent px-3.5 py-2 text-sm text-white placeholder:text-white/60 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand-900 transition-colors hover:bg-sky-100 disabled:opacity-60"
+                  >
+                    {submitting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      dict.newsletterSubmit
+                    )}
+                  </button>
+                </div>
+                {error && <p className="mt-2 text-xs text-red-300">{error}</p>}
+                <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
+                  {dict.newsletterHint}
+                </p>
+              </form>
+            </div>
+          </div>
+
+          {/* Bottom Bar */}
+          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/15 pt-6 text-xs text-slate-300 sm:flex-row">
+            <p>
+              © {new Date().getFullYear()} {SITE_CONFIG.brandName}. {dict.rights}
+            </p>
+            <p>
+              {dict.madeBy}{' '}
+              <a
+                href={SITE_CONFIG.authorUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-white underline underline-offset-4 hover:text-sky-300"
+              >
+                {SITE_CONFIG.authorName}
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Newsletter Confirmation Dialog */}
+      <Dialog
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={dict.newsletterSuccessTitle}
+        titleIcon={<CheckCircle2 className="h-6 w-6 text-emerald-600" />}
+        footer={
+          <button
+            type="button"
+            onClick={() => setModalOpen(false)}
+            className="rounded-full bg-brand-900 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800 focus-ring"
+          >
+            {dict.close}
+          </button>
+        }
+      >
+        <p>{dict.newsletterSuccessMessage}</p>
+      </Dialog>
+    </footer>
+  );
+}

@@ -1,168 +1,126 @@
-import React from 'react';
+'use client';
+
+import { useState } from 'react';
 import Image from 'next/image';
-import { useState, useRef, useEffect } from 'react';
-import { Signika_Negative } from '@next/font/google';
-import { AiOutlineArrowRight } from 'react-icons/ai';
 import Link from 'next/link';
-import { AddToCart, ICartItemType } from '@/redux/slices/cart';
-import { useAppDispatch } from '@/redux/hooks';
-import { UseAppContext } from '@/context/appContext';
+import { Check, ShoppingBag } from 'lucide-react';
+import { useCartStore } from '@/store/cartStore';
+import type { Product } from '@/types';
+import type { Dictionary } from '@/lib/i18n/dictionaries';
+import type { Locale } from '@/lib/i18n/config';
+import { formatPrice, translateCategory } from '@/lib/utils';
 
+interface ProductCardProps {
+  product: Product;
+  locale: Locale;
+  dict: Pick<Dictionary['products'], 'addToCart' | 'addedToCart' | 'viewProduct'>;
+}
 
-const themeFont = Signika_Negative({ weight: ['600'], subsets: ['latin'] });
+export default function ProductCard({ product, locale, dict }: ProductCardProps) {
+  const addItem = useCartStore((state) => state.addItem);
+  const openCart = useCartStore((state) => state.openCart);
+  const [justAdded, setJustAdded] = useState(false);
 
-function ProductCard({ product }: any) {
-  const primaryColorRef = useRef<HTMLDivElement>(null);
-  const secondaryColorRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const dispatch = useAppDispatch();
-  const ctx = UseAppContext();
+  const coverImage = product.images[0];
+  const colorLabel = [product.primaryColor.name, product.secondaryColor.name]
+    .filter(Boolean)
+    .join(' / ');
 
-  useEffect(() => {
-    const primaryColorViewClass = `colorview${
-      product.primaryColor.split('#')['1']
-    }`;
-    primaryColorRef.current?.classList.add(primaryColorViewClass);
-    var pol = document.querySelectorAll(
-      `.${primaryColorViewClass}`
-    ) as NodeListOf<HTMLDivElement> | null;
-    if (pol) {
-      for (var i = 0; i < pol.length; i++) {
-        pol[i].style.backgroundColor = `#${
-          product.primaryColor.split('#')['1']
-        }`;
-      }
-    }
-  const secondaryColorViewClass = `colorview${
-      product.secondaryColor.split('#')['1']
-    }`;
-    secondaryColorRef.current?.classList.add(secondaryColorViewClass);
-    var pol2 = document.querySelectorAll(
-      `.${secondaryColorViewClass}`
-    ) as NodeListOf<HTMLDivElement> | null;
-    if (pol2) {
-      for (var i = 0; i < pol2.length; i++) {
-        pol2[i].style.backgroundColor = `#${
-          product.secondaryColor.split('#')['1']
-        }`;
-      }
-    }
-  }, [isHovered, product, ctx?.isCartOpen]);
-
-  const addItemsToCart = (product: any) => {
-    const item: Omit<ICartItemType, 'total'> = {
-      id: String(product.id),
-      name: product.productName,
-      quantity: 1,
+  const handleAddToCart = () => {
+    addItem({
+      id: product.id,
+      name: product.name,
       price: product.price,
-      image: `https:${product.pictures['0'].fields.file.url}`,
-    };
-    dispatch(AddToCart(item));
-    ctx?.handleCartIsOpen(!ctx.isCartOpen);
-  };
-
-  const mouseOverHandle = () => {
-    setIsHovered(true);
-  };
-
-  const ColorAndPrice = () => {
-    return (
-      <>
-        <div className="flex mb-4">
-          <div
-            ref={primaryColorRef}
-            className=" z-20 w-6 h-6 rounded-2xl"
-          ></div>
-          <div
-            ref={secondaryColorRef}
-            className=" w-6 h-6 rounded-2xl -translate-x-1/2"
-          ></div>
-          <div
-            className={
-              ' text-sm text-blue-900  items-center text-center ' +
-              ''.concat(themeFont.className)
-            }
-          >
-            {product.primaryColor.split('#')['0']} /{' '}
-            {product.secondaryColor.split('#')['0']}
-          </div>
-        </div>
-        <div
-          className={
-            ' mb-4 bg-white text-blue-900 rounded-xl px-2' +
-            ' '.concat(themeFont.className)
-          }
-        >
-          {product.price} dhs
-        </div>
-      </>
-    );
-  };
-
-  const mouseLeaveHandle = () => {
-    setIsHovered(false);
+      image: coverImage?.url ?? '',
+    });
+    setJustAdded(true);
+    openCart();
+    setTimeout(() => setJustAdded(false), 1200);
   };
 
   return (
-    <div
-      className="flex relative border-[1px]"
-      onMouseEnter={() => mouseOverHandle()}
-      onMouseLeave={() => mouseLeaveHandle()}
-    >
-      <div className="pt-[110%] ">
-        <Link href={'/products/'.concat(product.id)}>
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+      {/* Image */}
+      <Link
+        href={`/${locale}/products/${product.id}`}
+        aria-label={`${dict.viewProduct}: ${product.name}`}
+        className="relative aspect-square w-full overflow-hidden bg-slate-100"
+      >
+        {coverImage ? (
           <Image
-            src={`https:${product.pictures['0'].fields.file.url}`}
-            alt=""
+            src={coverImage.url}
+            alt={coverImage.alt || product.name}
             fill
-            sizes="(max-width: 768px) 100vw,
-              (max-width: 1200px) 50vw,
-              33vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
-        </Link>
-      </div>
-      {!isHovered && (
-        <div className=" w-full flex justify-end items-center flex-col">
-          <div className="z-10 w-[80%] flex justify-between ">
-            <ColorAndPrice />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center font-display text-3xl text-slate-300">
+            KAPSY
           </div>
-        </div>
-      )}
+        )}
 
-      {isHovered && (
-        <>
-          <div
-            className={
-              'z-10 animate-slidedown absolute mt-2 left-1/2 text-blue-900 text-xl' +
-              ' text-bold w-full -translate-x-1/2 px-10 text-center	 '.concat(
-                themeFont.className
-              )
-            }
+        <span className="absolute start-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-brand-900 shadow-sm backdrop-blur-sm sm:start-3 sm:top-3 sm:px-3 sm:py-1 sm:text-xs">
+          {translateCategory(product.category, locale)}
+        </span>
+      </Link>
+
+      {/* Details */}
+      <div className="flex flex-1 flex-col p-3.5 sm:p-5">
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
+          <Link
+            href={`/${locale}/products/${product.id}`}
+            className="line-clamp-2 text-base font-semibold leading-snug text-brand-900 transition-colors hover:text-sky-600 sm:text-lg"
           >
-            {product.productName}
+            {product.name}
+          </Link>
+          <span className="w-fit shrink-0 rounded-full bg-brand-50 px-2.5 py-0.5 text-sm font-bold text-brand-900 sm:py-1">
+            {formatPrice(product.price, locale)}
+          </span>
+        </div>
+
+        {/* Color Swatches */}
+        <div className="mt-2.5 flex items-center gap-1.5 sm:mt-3 sm:gap-2">
+          <div className="flex shrink-0 items-center">
+            <span
+              className="z-10 h-4 w-4 rounded-full border-2 border-white shadow-sm sm:h-5 sm:w-5"
+              style={{ backgroundColor: product.primaryColor.hex }}
+              title={product.primaryColor.name}
+            />
+            <span
+              className="-ms-1.5 h-4 w-4 rounded-full border-2 border-white shadow-sm sm:-ms-2 sm:h-5 sm:w-5"
+              style={{ backgroundColor: product.secondaryColor.hex }}
+              title={product.secondaryColor.name}
+            />
           </div>
-          <div className=" w-full flex justify-end items-center flex-col">
-            <div className="z-10  w-[80%] flex justify-between ">
-              <ColorAndPrice />
-            </div>
-            <button
-              className={
-                'z-30 flex animate-fade animate-slideup  bg-blue-900 text-xl text-white hover:drop-shadow-xl hover:bottom-[1px]' +
-                ' px-5 py-3 h-12 rounded-3xl w-[80%] mb-4' +
-                ' relative items-center text-center '.concat(
-                  themeFont.className
-                )
-              }
-              onClick={() => addItemsToCart(product)}
-            >
-              Add to Cart
-              <AiOutlineArrowRight className="font-extrabold ml-2" />
-            </button>
-          </div>
-        </>
-      )}
-    </div>
+          {colorLabel && (
+            <span className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
+              {colorLabel}
+            </span>
+          )}
+        </div>
+
+        {/* Action Button */}
+        <div className="mt-auto pt-3 sm:pt-4">
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            className="flex w-full items-center justify-center gap-1.5 rounded-full bg-brand-900 px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-brand-800 active:scale-[0.99] sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm focus-ring"
+          >
+            {justAdded ? (
+              <>
+                <Check className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span className="truncate">{dict.addedToCart}</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span className="truncate">{dict.addToCart}</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </article>
   );
 }
-
-export default ProductCard;

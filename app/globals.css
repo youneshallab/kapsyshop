@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes kapsyLetterIn {
+  0% {
+    opacity: 0;
+    transform: translateY(110%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kapsy-reveal {
+  animation: kapsyLetterIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kapsy-letter {
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-position 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kapsy-letter-light {
+  background-image: linear-gradient(
+    110deg,
+    #14265c 0%,
+    #1e3a8a 34%,
+    #d4a24c 50%,
+    #1e3a8a 66%,
+    #14265c 100%
+  );
+}
+
+.kapsy-letter-dark {
+  background-image: linear-gradient(
+    110deg,
+    #ffffff 0%,
+    #e2e8f0 34%,
+    #f5d78e 50%,
+    #e2e8f0 66%,
+    #ffffff 100%
+  );
+}
+
+.kapsy-wordmark:hover .kapsy-letter {
+  background-position: 0% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kapsy-reveal,
+  .kapsy-letter {
+    animation: none;
+    transition: none;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    font-family: var(--font-sora), system-ui, sans-serif;
+    @apply bg-white text-slate-900 antialiased selection:bg-brand-900 selection:text-white;
+  }
+
+  [dir='rtl'] body {
+    font-family: var(--font-el-messiri), system-ui, sans-serif;
+  }
+
+  h1,
+  h2 {
+    letter-spacing: -0.02em;
+  }
+
+  [dir='rtl'] h1,
+  [dir='rtl'] h2 {
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+}
+
+@layer utilities {
+  .focus-ring {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2;
+  }
+}

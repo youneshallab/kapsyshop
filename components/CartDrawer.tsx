@@ -1,0 +1,166 @@
+'use client';
+
+import { useEffect } from 'react';
+import Link from 'next/link';
+import { ArrowRight, ShoppingBag, X } from 'lucide-react';
+import { selectCartCount, selectCartTotal, useCartStore } from '@/store/cartStore';
+import type { Dictionary } from '@/lib/i18n/dictionaries';
+import type { Locale } from '@/lib/i18n/config';
+import { cn, formatPrice } from '@/lib/utils';
+import CartItemRow from './CartItemRow';
+
+interface CartDrawerProps {
+  locale: Locale;
+  dict: Dictionary['cart'];
+}
+
+export default function CartDrawer({ locale, dict }: CartDrawerProps) {
+  const {
+    items,
+    isOpen,
+    hasHydrated,
+    closeCart,
+    incrementQuantity,
+    decrementQuantity,
+    removeItem,
+  } = useCartStore();
+
+  const total = selectCartTotal(items);
+  const count = selectCartCount(items);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeCart();
+    };
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, closeCart]);
+
+  return (
+    <div
+      className={cn(
+        'fixed inset-0 z-50 transition-visibility duration-300',
+        isOpen ? 'pointer-events-auto visible' : 'pointer-events-none invisible'
+      )}
+      role="dialog"
+      aria-modal="true"
+      aria-label={dict.drawerTitle}
+    >
+      {/* Backdrop */}
+      <div
+        className={cn(
+          'fixed inset-0 bg-slate-950/50 backdrop-blur-sm transition-opacity duration-300',
+          isOpen ? 'opacity-100' : 'opacity-0'
+        )}
+        onClick={closeCart}
+        aria-hidden="true"
+      />
+
+      {/* Drawer panel */}
+      <aside
+        className={cn(
+          'fixed inset-y-0 end-0 flex h-[100dvh] w-full max-w-md flex-col bg-slate-50 shadow-2xl transition-transform duration-300 ease-out',
+          isOpen ? 'translate-x-0' : 'ltr:translate-x-full rtl:-translate-x-full'
+        )}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <ShoppingBag className="h-5 w-5 text-brand-900" />
+            <h2 className="text-xl font-bold text-brand-900">{dict.drawerTitle}</h2>
+            {hasHydrated && count > 0 && (
+              <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-semibold text-brand-900">
+                {count}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={closeCart}
+            aria-label={dict.closeDrawer}
+            className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-900 focus-ring"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+          {!hasHydrated ? (
+            <div className="space-y-3">
+              <div className="h-28 animate-pulse rounded-xl bg-slate-200" />
+              <div className="h-28 animate-pulse rounded-xl bg-slate-200" />
+            </div>
+          ) : items.length > 0 ? (
+            <div className="flex flex-col gap-3">
+              {items.map((item) => (
+                <CartItemRow
+                  key={item.id}
+                  item={item}
+                  locale={locale}
+                  removeLabel={dict.remove}
+                  onIncrement={incrementQuantity}
+                  onDecrement={decrementQuantity}
+                  onRemove={removeItem}
+                  onNavigate={closeCart}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-900">
+                <ShoppingBag className="h-7 w-7" />
+              </div>
+              <p className="mt-4 text-lg font-semibold text-brand-900">{dict.emptyTitle}</p>
+              <p className="mt-1 max-w-xs text-sm text-slate-500">{dict.emptyDesc}</p>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="border-t border-slate-200 bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:py-5">
+          {items.length > 0 ? (
+            <>
+              <div className="mb-4 space-y-1.5 text-sm">
+                <div className="flex justify-between text-slate-600">
+                  <span>{dict.shipping}</span>
+                  <span className="font-semibold text-emerald-600">{dict.shippingFree}</span>
+                </div>
+                <div className="flex justify-between text-lg font-bold text-brand-900">
+                  <span>{dict.total}</span>
+                  <span>{formatPrice(total, locale)}</span>
+                </div>
+              </div>
+              <Link
+                href={`/${locale}/cart`}
+                onClick={closeCart}
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-900 px-6 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:bg-brand-800 hover:shadow-md focus-ring"
+              >
+                <span>{dict.goToCheckout}</span>
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              </Link>
+            </>
+          ) : (
+            <Link
+              href={`/${locale}/products`}
+              onClick={closeCart}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-900 px-6 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:bg-brand-800 focus-ring"
+            >
+              <span>{dict.browseProducts}</span>
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+            </Link>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}

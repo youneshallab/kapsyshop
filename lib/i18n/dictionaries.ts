@@ -1,0 +1,1367 @@
+import type { Locale } from './config';
+import type { InfoPageSlug } from '@/lib/constants';
+
+export interface InfoSection {
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+  afterBullets?: string;
+  showContactLinks?: boolean;
+  showBankRib?: boolean;
+}
+
+export interface Dictionary {
+  meta: {
+    siteTitle: string;
+    siteDescription: string;
+    productsTitle: string;
+    productsDescription: string;
+    cartTitle: string;
+    cartDescription: string;
+  };
+  nav: {
+    home: string;
+    shop: string;
+    about: string;
+    contact: string;
+    cartLabel: string;
+    openMenu: string;
+    closeMenu: string;
+    switchLanguage: string;
+  };
+  home: {
+    badge: string;
+    heroTitle: string;
+    heroSubtitle: string;
+    heroDescription: string;
+    ctaShop: string;
+    ctaStory: string;
+    features: {
+      craftTitle: string;
+      craftDesc: string;
+      deliveryTitle: string;
+      deliveryDesc: string;
+      codTitle: string;
+      codDesc: string;
+    };
+    featuredTitle: string;
+    featuredSubtitle: string;
+    viewAll: string;
+    bannerEyebrow: string;
+    bannerTitle: string;
+    bannerDesc: string;
+    bannerCta: string;
+  };
+  products: {
+    heroEyebrow: string;
+    heroTitle: string;
+    heroDesc: string;
+    collectionTitle: string;
+    filterAll: string;
+    filterBracelet: string;
+    filterWallet: string;
+    sortLabel: string;
+    sortPriceAsc: string;
+    sortPriceDesc: string;
+    sortName: string;
+    itemsCount: string;
+    addToCart: string;
+    addedToCart: string;
+    viewProduct: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    resetFilter: string;
+  };
+  productDetail: {
+    breadcrumbHome: string;
+    breadcrumbShop: string;
+    colors: string;
+    materials: string;
+    size: string;
+    quantity: string;
+    addToCart: string;
+    notFoundTitle: string;
+    notFoundDesc: string;
+    backToShop: string;
+    trustDelivery: string;
+    trustCod: string;
+    trustReturns: string;
+  };
+  cart: {
+    drawerTitle: string;
+    pageTitle: string;
+    pageSubtitle: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    browseProducts: string;
+    remove: string;
+    clearCart: string;
+    subtotal: string;
+    shipping: string;
+    shippingFree: string;
+    total: string;
+    goToCheckout: string;
+    continueShopping: string;
+    closeDrawer: string;
+    formTitle: string;
+    paymentBadge: string;
+    lastName: string;
+    lastNamePlaceholder: string;
+    firstName: string;
+    firstNamePlaceholder: string;
+    phone: string;
+    phonePlaceholder: string;
+    address: string;
+    addressPlaceholder: string;
+    submitOrder: string;
+    submittingOrder: string;
+    errorGeneric: string;
+    errorInvalidPhone: string;
+    modalTitle: string;
+    modalMessage: string;
+    modalBankTransferNote: string;
+    modalClose: string;
+    payment: {
+      sectionTitle: string;
+      sectionSubtitle: string;
+      procedureHeading: string;
+      selectedLabel: string;
+      cod: {
+        title: string;
+        badge: string;
+        description: string;
+        steps: string[];
+      };
+      bankTransfer: {
+        title: string;
+        badge: string;
+        description: string;
+        steps: string[];
+        beneficiaryLabel: string;
+        ribLabel: string;
+        copyRib: string;
+        copiedRib: string;
+        sendReceiptWhatsapp: string;
+        whatsappPrefill: string;
+      };
+    };
+  };
+  footer: {
+    followInstagram: string;
+    brandHeading: string;
+    infoHeading: string;
+    newsletterHeading: string;
+    newsletterPlaceholder: string;
+    newsletterSubmit: string;
+    newsletterSubmitting: string;
+    newsletterHint: string;
+    newsletterSuccessTitle: string;
+    newsletterSuccessMessage: string;
+    newsletterError: string;
+    close: string;
+    madeBy: string;
+    rights: string;
+  };
+  infoNav: Record<InfoPageSlug, string>;
+  infoPages: Record<
+    InfoPageSlug,
+    {
+      title: string;
+      description: string;
+      sections: InfoSection[];
+    }
+  >;
+  notFound: {
+    title: string;
+    description: string;
+    backHome: string;
+  };
+}
+
+const fr: Dictionary = {
+  meta: {
+    siteTitle: 'Kapsy Shop — Maroquinerie & Bracelets en Cuir Artisanal',
+    siteDescription:
+      'Découvrez les bracelets et portefeuilles en cuir véritable fabriqués à la main au Maroc. Livraison gratuite sous 48h et paiement à la livraison.',
+    productsTitle: 'Boutique | Kapsy Shop',
+    productsDescription:
+      'Parcourez notre collection artisanale de bracelets et portefeuilles en cuir faits main au Maroc.',
+    cartTitle: 'Panier & Commande | Kapsy Shop',
+    cartDescription: 'Finalisez votre commande Kapsy avec livraison gratuite et paiement à la livraison.',
+  },
+  nav: {
+    home: 'Accueil',
+    shop: 'Boutique',
+    about: 'À propos',
+    contact: 'Contact',
+    cartLabel: 'Ouvrir le panier',
+    openMenu: 'Ouvrir le menu',
+    closeMenu: 'Fermer le menu',
+    switchLanguage: 'Changer de langue',
+  },
+  home: {
+    badge: 'Maroquinerie Artisanale · Maroc',
+    heroTitle: "Ce n'est pas qu'un Bracelet",
+    heroSubtitle: "C'est un Super-Pouvoir",
+    heroDescription:
+      'Des bracelets et portefeuilles en cuir véritable façonnés à la main par des artisans passionnés, pensés pour sublimer votre style au quotidien.',
+    ctaShop: 'Découvrir la boutique',
+    ctaStory: 'Notre savoir-faire',
+    features: {
+      craftTitle: '100 % Fait Main au Maroc',
+      craftDesc: 'Cuir sélectionné avec soin et finitions artisanales conçues pour durer.',
+      deliveryTitle: 'Livraison Gratuite 48h',
+      deliveryDesc: 'Expédition rapide et offerte partout au Maroc, jusque chez vous.',
+      codTitle: 'Paiement à la Livraison',
+      codDesc: 'Commandez en toute confiance et réglez en espèces à la réception.',
+    },
+    featuredTitle: 'Pièces Phares',
+    featuredSubtitle: 'Nos créations en cuir les plus appréciées du moment.',
+    viewAll: 'Voir toute la collection',
+    bannerEyebrow: 'Savoir-faire marocain',
+    bannerTitle: 'Le cuir artisanal à votre poignet',
+    bannerDesc:
+      'Chaque pièce Kapsy est réalisée en petite série et livrée dans un écrin soigné — idéale pour vous faire plaisir ou offrir un cadeau mémorable.',
+    bannerCta: 'Explorer la collection',
+  },
+  products: {
+    heroEyebrow: 'Collection Kapsy',
+    heroTitle: 'Le cuir artisanal à votre poignet',
+    heroDesc:
+      'Des bracelets et portefeuilles en cuir de haute qualité, faits à la main par des artisans passionnés. Des pièces uniques, durables et élégantes, conçues pour traverser le temps.',
+    collectionTitle: 'Parcourez la collection',
+    filterAll: 'Tout',
+    filterBracelet: 'Bracelets',
+    filterWallet: 'Portefeuilles',
+    sortLabel: 'Trier par',
+    sortPriceAsc: 'Prix croissant',
+    sortPriceDesc: 'Prix décroissant',
+    sortName: 'Nom (A–Z)',
+    itemsCount: 'articles',
+    addToCart: 'Ajouter au panier',
+    addedToCart: 'Ajouté !',
+    viewProduct: 'Voir le produit',
+    emptyTitle: 'Aucun article trouvé',
+    emptyDesc: 'Essayez un autre filtre ou revenez bientôt pour nos nouveautés.',
+    resetFilter: 'Afficher tout',
+  },
+  productDetail: {
+    breadcrumbHome: 'Accueil',
+    breadcrumbShop: 'Boutique',
+    colors: 'Couleurs',
+    materials: 'Matériaux',
+    size: 'Taille',
+    quantity: 'Quantité',
+    addToCart: 'Ajouter au panier',
+    notFoundTitle: 'Produit introuvable',
+    notFoundDesc: "Ce produit n'existe pas ou n'est plus disponible dans notre catalogue.",
+    backToShop: 'Retour à la boutique',
+    trustDelivery: 'Livraison gratuite au Maroc sous 48h',
+    trustCod: 'Paiement en espèces à la livraison',
+    trustReturns: 'Retour immédiat gratuit à la réception',
+  },
+  cart: {
+    drawerTitle: 'Panier',
+    pageTitle: 'Votre Panier',
+    pageSubtitle: 'Vérifiez vos articles et renseignez vos coordonnées de livraison.',
+    emptyTitle: 'Votre panier est vide',
+    emptyDesc: 'Parcourez nos bracelets et portefeuilles faits main pour trouver votre pièce idéale.',
+    browseProducts: 'Découvrir la boutique',
+    remove: 'Retirer',
+    clearCart: 'Vider le panier',
+    subtotal: 'Sous-total',
+    shipping: 'Livraison',
+    shippingFree: 'Gratuite',
+    total: 'Total',
+    goToCheckout: 'Passer la commande',
+    continueShopping: 'Continuer mes achats',
+    closeDrawer: 'Fermer le panier',
+    formTitle: 'Informations de livraison',
+    paymentBadge: 'Paiement à la livraison (espèces)',
+    lastName: 'Nom',
+    lastNamePlaceholder: 'Votre nom',
+    firstName: 'Prénom',
+    firstNamePlaceholder: 'Votre prénom',
+    phone: 'Téléphone',
+    phonePlaceholder: 'ex. 06 12 34 56 78',
+    address: 'Adresse complète',
+    addressPlaceholder: 'Ville, quartier, rue et numéro...',
+    submitOrder: 'Valider la commande',
+    submittingOrder: 'Envoi en cours...',
+    errorGeneric: "Une erreur s'est produite lors de l'envoi. Veuillez réessayer ou nous contacter sur WhatsApp.",
+    errorInvalidPhone: 'Veuillez saisir un numéro de téléphone valide.',
+    modalTitle: 'Commande confirmée',
+    modalMessage:
+      'Merci pour votre commande ! Un membre de notre équipe vous contactera très prochainement pour confirmer la livraison.',
+    modalBankTransferNote:
+      'Pour finaliser votre commande par virement, veuillez effectuer le virement sur notre RIB ci-dessous puis nous envoyer le reçu sur WhatsApp.',
+    modalClose: 'Retour à la boutique',
+    payment: {
+      sectionTitle: 'Mode de paiement & Procédure',
+      sectionSubtitle: 'Choisissez le mode de règlement qui vous convient.',
+      procedureHeading: 'Comment procéder :',
+      selectedLabel: 'Mode de paiement',
+      cod: {
+        title: 'Paiement à la livraison',
+        badge: 'Espèces',
+        description: 'Réglez directement en espèces au livreur à réception de votre colis.',
+        steps: [
+          'Renseignez vos coordonnées de livraison et validez votre commande.',
+          'Notre équipe vous contacte rapidement pour confirmer la livraison sous 48h.',
+          'Vérifiez votre colis à la réception et réglez en espèces auprès du livreur.',
+        ],
+      },
+      bankTransfer: {
+        title: 'Virement bancaire',
+        badge: 'RIB',
+        description: 'Idéal pour un cadeau livré directement ou pour régler à distance par virement.',
+        steps: [
+          'Validez votre commande avec vos informations de livraison.',
+          'Effectuez le virement bancaire du montant total vers le RIB Kapsy ci-dessous.',
+          'Envoyez la capture ou le reçu du virement sur WhatsApp ou par e-mail pour lancer l’expédition.',
+        ],
+        beneficiaryLabel: 'Bénéficiaire',
+        ribLabel: 'RIB Bancaire',
+        copyRib: 'Copier le RIB',
+        copiedRib: 'RIB copié !',
+        sendReceiptWhatsapp: 'Envoyer le reçu de virement sur WhatsApp',
+        whatsappPrefill: 'Bonjour Kapsy, voici mon reçu de virement bancaire pour ma commande :',
+      },
+    },
+  },
+  footer: {
+    followInstagram: 'Suivez notre Instagram',
+    brandHeading: 'Marque',
+    infoHeading: 'Informations',
+    newsletterHeading: 'Inscrivez-vous à la newsletter',
+    newsletterPlaceholder: 'Votre adresse e-mail',
+    newsletterSubmit: 'OK',
+    newsletterSubmitting: '...',
+    newsletterHint: 'Recevez nos nouveautés, accès exclusifs et offres spéciales.',
+    newsletterSuccessTitle: 'Inscription réussie',
+    newsletterSuccessMessage:
+      'Vous êtes inscrit ! Merci de rejoindre la communauté Kapsy — vous serez informé en avant-première de nos nouvelles pièces.',
+    newsletterError: "Impossible d'enregistrer votre inscription pour le moment. Veuillez réessayer.",
+    close: 'Fermer',
+    madeBy: 'Réalisé par',
+    rights: 'Tous droits réservés.',
+  },
+  infoNav: {
+    about: 'À propos',
+    contactus: 'Contactez-nous',
+    privacy: 'Confidentialité',
+    terms: "Conditions d'utilisation",
+    shipping: 'Livraison & Retours',
+    payment: 'Paiement',
+  },
+  infoPages: {
+    about: {
+      title: 'À propos de Kapsy',
+      description: 'Découvrez histoire, savoir-faire artisanal et valeurs de la marque marocaine Kapsy.',
+      sections: [
+        {
+          heading: 'Passion pour la maroquinerie intemporelle',
+          paragraphs: [
+            "Chez Kapsy, nous sommes fiers de créer des accessoires en cuir faits à la main qui allient élégance, caractère et durabilité. Des bracelets distinctifs aux portefeuilles raffinés, chaque pièce est minutieusement conçue et façonnée au cœur du Maroc à partir de cuirs d'exception.",
+          ],
+        },
+        {
+          heading: 'Un engagement sans compromis sur la qualité',
+          paragraphs: [
+            "La qualité est au cœur de chacune de nos étapes. Chaque matière est sélectionnée avec soin et nos artisans mettent tout leur savoir-faire au service du moindre détail, pour des accessoires qui traversent les années sans perdre leur allure.",
+          ],
+        },
+        {
+          heading: 'Un design moderne pour le quotidien',
+          paragraphs: [
+            "Nos créations marient esthétique classique et lignes contemporaines. Que vous recherchiez une pièce forte ou une touche subtile pour compléter votre tenue, notre collection s'adapte à tous les styles.",
+          ],
+        },
+        {
+          heading: 'Une démarche responsable',
+          paragraphs: [
+            "Conscients de notre impact sur l'environnement, nous privilégions des matériaux durables et des pratiques de production artisanales responsables afin de créer des pièces faites pour durer.",
+          ],
+        },
+        {
+          heading: 'Un écrin prêt à offrir',
+          paragraphs: [
+            "Dès la réception de votre commande, vous ressentirez l'attention portée aux finitions. Chaque pièce est soigneusement emballée dans un coffret élégant, prêt à offrir à vos proches.",
+          ],
+        },
+        {
+          heading: 'Personnalisation — Votre signature sur cuir',
+          paragraphs: [
+            "Nous préparons un service de personnalisation sur mesure qui vous permettra d'apposer vos initiales ou une gravure personnelle sur nos créations en cuir.",
+          ],
+        },
+      ],
+    },
+    contactus: {
+      title: 'Contactez-nous',
+      description: "Besoin d'aide pour une commande, une livraison ou un conseil ? Contactez l'équipe Kapsy.",
+      sections: [
+        {
+          heading: "L'équipe service client Kapsy",
+          paragraphs: [
+            "Notre équipe est à votre écoute pour toute question concernant nos produits, le suivi de votre commande, la livraison, les retours ou les échanges. Nous sommes disponibles tous les jours de 8h à 18h.",
+          ],
+        },
+        {
+          heading: 'Coordonnées directes',
+          paragraphs: ['Choisissez le canal qui vous convient le mieux :'],
+          showContactLinks: true,
+        },
+      ],
+    },
+    privacy: {
+      title: 'Politique de confidentialité',
+      description: 'Comment Kapsy collecte, utilise et protège vos données personnelles.',
+      sections: [
+        {
+          heading: 'Introduction',
+          paragraphs: [
+            "Bienvenue chez Kapsy. Cette politique de confidentialité explique comment nous collectons, utilisons et protégeons vos informations personnelles lorsque vous naviguez sur notre site ou passez commande.",
+          ],
+        },
+        {
+          heading: 'Informations collectées',
+          paragraphs: ['Lors d’une commande sur Kapsy, nous collectons uniquement les informations nécessaires :'],
+          bullets: ['Prénom', 'Nom', 'Numéro de téléphone', 'Adresse de livraison'],
+          afterBullets: 'Ces données servent exclusivement au traitement et à l’acheminement de votre commande.',
+        },
+        {
+          heading: 'Utilisation de vos informations',
+          paragraphs: ['Nous utilisons vos données pour :'],
+          bullets: [
+            'Préparer, confirmer et livrer vos commandes',
+            'Vous tenir informé du suivi de livraison',
+            'Répondre à vos demandes auprès du service client',
+            'Améliorer notre boutique et nos services',
+            'Vous envoyer nos actualités si vous vous êtes inscrit à la newsletter',
+          ],
+          afterBullets:
+            'Vos données ne sont jamais vendues ni cédées à des tiers, hormis à notre partenaire de livraison afin d’acheminer votre colis.',
+        },
+        {
+          heading: 'Sécurité & Paiement',
+          paragraphs: [
+            "Nous ne stockons aucune donnée bancaire sur notre site. Nous mettons en œuvre des mesures adaptées pour prévenir tout accès non autorisé ou divulgation de vos informations.",
+          ],
+        },
+        {
+          heading: 'Nous contacter',
+          paragraphs: ['Pour toute question concernant vos données personnelles :'],
+          showContactLinks: true,
+        },
+      ],
+    },
+    terms: {
+      title: "Conditions d'utilisation",
+      description: "Conditions générales d'utilisation du site Kapsy Shop.",
+      sections: [
+        {
+          heading: 'Introduction',
+          paragraphs: [
+            "Bienvenue sur Kapsy. En accédant à ce site ou en l'utilisant, vous acceptez de respecter les présentes conditions d'utilisation.",
+          ],
+        },
+        {
+          heading: 'Propriété intellectuelle',
+          paragraphs: [
+            "L'ensemble des contenus présents sur ce site (textes, photographies, visuels, logos et code) appartient à Kapsy et est protégé par les lois applicables. Toute reproduction sans autorisation préalable est interdite.",
+          ],
+        },
+        {
+          heading: 'Utilisation du site',
+          paragraphs: ["Vous vous engagez à utiliser ce site uniquement à des fins licites. Il est notamment interdit de :"],
+          bullets: [
+            'Transmettre tout contenu illégal, nuisible ou offensant',
+            "Usurper l'identité d'une personne ou d'une entité",
+            'Perturber le bon fonctionnement du site ou tenter un accès non autorisé',
+          ],
+        },
+        {
+          heading: 'Limitation de responsabilité & Modifications',
+          paragraphs: [
+            "Kapsy s'efforce de maintenir des informations exactes et à jour, mais ne saurait être tenu responsable des dommages indirects liés à l'utilisation du site ou de liens externes. Nous nous réservons le droit de mettre à jour ces conditions à tout moment.",
+          ],
+        },
+        {
+          heading: 'Questions',
+          paragraphs: ["Pour toute question relative à ces conditions d'utilisation :"],
+          showContactLinks: true,
+        },
+      ],
+    },
+    shipping: {
+      title: 'Livraison & Retours',
+      description: 'Livraison gratuite sous 48h partout au Maroc et politique de retour Kapsy.',
+      sections: [
+        {
+          heading: 'Livraison gratuite partout au Maroc',
+          paragraphs: [
+            "Nous offrons la livraison gratuite pour toutes vos commandes au Maroc, que vous soyez dans une grande ville ou dans une région plus éloignée.",
+          ],
+        },
+        {
+          heading: 'Expédition rapide sous 48 heures',
+          paragraphs: [
+            "Nous mettons tout en œuvre pour livrer votre colis sous 48h dans plus de 95 % des cas, en partenariat avec un transporteur professionnel et fiable.",
+          ],
+        },
+        {
+          heading: 'Retours immédiats gratuits',
+          paragraphs: [
+            "Vous pouvez vérifier votre colis à la réception : si vous constatez le moindre souci au moment de la livraison, le retour immédiat est totalement gratuit. Après acceptation du colis, les frais de retour ultérieurs restent à la charge du client.",
+          ],
+        },
+        {
+          heading: 'Zone de livraison actuelle',
+          paragraphs: [
+            "La livraison est actuellement disponible exclusivement au Maroc. Nous travaillons activement pour proposer prochainement l'expédition internationale.",
+          ],
+        },
+        {
+          heading: 'Emballage cadeau Kapsy',
+          paragraphs: [
+            "Chaque commande est présentée dans un écrin soigné prêt à offrir, pour faire plaisir sans effort.",
+          ],
+        },
+      ],
+    },
+    payment: {
+      title: 'Politique de paiement',
+      description: 'Modes de paiement acceptés chez Kapsy Shop : paiement à la livraison et virement bancaire.',
+      sections: [
+        {
+          heading: '1. Paiement à la livraison (Espèces)',
+          paragraphs: [
+            "Chez Kapsy, nous privilégions la simplicité et la confiance. Vous pouvez régler votre commande en espèces directement au livreur à la réception de votre colis.",
+          ],
+          bullets: [
+            'Sélectionnez « Paiement à la livraison » lors de la validation de votre panier.',
+            'Notre équipe confirme votre adresse et lance la livraison gratuite sous 48h.',
+            'Vérifiez votre pièce à la livraison puis réglez en espèces.',
+          ],
+        },
+        {
+          heading: '2. Virement bancaire (RIB)',
+          paragraphs: [
+            "Vous pouvez également régler par virement bancaire, idéal si vous souhaitez offrir un cadeau livré directement au destinataire ou payer à distance.",
+          ],
+          bullets: [
+            'Choisissez « Virement bancaire » au moment de valider votre commande.',
+            'Effectuez le virement du montant total sur le RIB Kapsy ci-dessous.',
+            'Envoyez-nous le reçu du virement sur WhatsApp ou par e-mail pour confirmer l’expédition immédiate.',
+          ],
+          showBankRib: true,
+        },
+        {
+          heading: 'Besoin d’assistance ?',
+          paragraphs: ['Notre équipe est disponible tous les jours pour répondre à vos questions de paiement :'],
+          showContactLinks: true,
+        },
+      ],
+    },
+  },
+  notFound: {
+    title: 'Page introuvable',
+    description: "Désolé, la page que vous recherchez n'existe pas ou a été déplacée.",
+    backHome: "Retour à l'accueil",
+  },
+};
+
+const en: Dictionary = {
+  meta: {
+    siteTitle: 'Kapsy Shop — Handcrafted Leather Bracelets & Wallets',
+    siteDescription:
+      'Discover handcrafted genuine leather bracelets and wallets made in Morocco. Free 48h delivery across Morocco and cash on delivery.',
+    productsTitle: 'Shop | Kapsy Shop',
+    productsDescription:
+      'Browse our handcrafted collection of leather bracelets and wallets made in Morocco.',
+    cartTitle: 'Cart & Checkout | Kapsy Shop',
+    cartDescription: 'Complete your Kapsy order with free shipping across Morocco and cash on delivery.',
+  },
+  nav: {
+    home: 'Home',
+    shop: 'Shop',
+    about: 'About',
+    contact: 'Contact',
+    cartLabel: 'Open cart',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
+    switchLanguage: 'Switch language',
+  },
+  home: {
+    badge: 'Handcrafted Leather · Morocco',
+    heroTitle: "It's not just a Bracelet",
+    heroSubtitle: "It's a SuperPower",
+    heroDescription:
+      'Genuine leather bracelets and wallets meticulously handcrafted by Moroccan artisans — timeless accessories built to elevate your everyday style.',
+    ctaShop: 'Shop Now',
+    ctaStory: 'Our Story',
+    features: {
+      craftTitle: '100% Handcrafted in Morocco',
+      craftDesc: 'Finest quality genuine leather crafted with care to stand the test of time.',
+      deliveryTitle: 'Free 48h Shipping',
+      deliveryDesc: 'Fast, complimentary doorstep delivery anywhere in Morocco.',
+      codTitle: 'Cash on Delivery',
+      codDesc: 'Order with confidence and pay in cash when your parcel arrives.',
+    },
+    featuredTitle: 'Featured Pieces',
+    featuredSubtitle: 'Our most-loved handcrafted leather creations.',
+    viewAll: 'View full collection',
+    bannerEyebrow: 'Moroccan Craftsmanship',
+    bannerTitle: 'Artisanal leather on your wrist',
+    bannerDesc:
+      'Every Kapsy accessory is crafted in small batches and arrives in gift-ready packaging — perfect for yourself or someone special.',
+    bannerCta: 'Explore the Collection',
+  },
+  products: {
+    heroEyebrow: 'Kapsy Collection',
+    heroTitle: 'Artisanal leather on your wrist',
+    heroDesc:
+      'High-quality leather bracelets and wallets handcrafted by passionate artisans. Unique, durable, and timeless pieces designed to age with character.',
+    collectionTitle: 'Browse the Collection',
+    filterAll: 'All',
+    filterBracelet: 'Bracelets',
+    filterWallet: 'Wallets',
+    sortLabel: 'Sort by',
+    sortPriceAsc: 'Price: Low to High',
+    sortPriceDesc: 'Price: High to Low',
+    sortName: 'Name (A–Z)',
+    itemsCount: 'items',
+    addToCart: 'Add to Cart',
+    addedToCart: 'Added!',
+    viewProduct: 'View product',
+    emptyTitle: 'No items found',
+    emptyDesc: 'Try selecting another category or check back soon for new arrivals.',
+    resetFilter: 'Show all',
+  },
+  productDetail: {
+    breadcrumbHome: 'Home',
+    breadcrumbShop: 'Shop',
+    colors: 'Colors',
+    materials: 'Materials',
+    size: 'Size',
+    quantity: 'Quantity',
+    addToCart: 'Add to Cart',
+    notFoundTitle: 'Product not found',
+    notFoundDesc: 'This item does not exist or is no longer available in our catalog.',
+    backToShop: 'Back to Shop',
+    trustDelivery: 'Free delivery across Morocco within 48h',
+    trustCod: 'Pay in cash on delivery',
+    trustReturns: 'Free immediate return at delivery',
+  },
+  cart: {
+    drawerTitle: 'Cart',
+    pageTitle: 'Your Cart',
+    pageSubtitle: 'Review your items and enter your delivery details below.',
+    emptyTitle: 'Your cart is empty',
+    emptyDesc: 'Explore our handcrafted leather bracelets and wallets to find your next favorite piece.',
+    browseProducts: 'Browse Products',
+    remove: 'Remove',
+    clearCart: 'Clear cart',
+    subtotal: 'Subtotal',
+    shipping: 'Shipping',
+    shippingFree: 'Free',
+    total: 'Total',
+    goToCheckout: 'Go to Checkout',
+    continueShopping: 'Continue shopping',
+    closeDrawer: 'Close cart',
+    formTitle: 'Delivery Information',
+    paymentBadge: 'Payment on delivery (cash)',
+    lastName: 'Last Name',
+    lastNamePlaceholder: 'Enter your last name',
+    firstName: 'First Name',
+    firstNamePlaceholder: 'Enter your first name',
+    phone: 'Phone Number',
+    phonePlaceholder: 'e.g. +212 6 12 34 56 78',
+    address: 'Delivery Address',
+    addressPlaceholder: 'City, neighborhood, street address...',
+    submitOrder: 'Place Order',
+    submittingOrder: 'Submitting...',
+    errorGeneric: 'Something went wrong while submitting your order. Please try again or reach out on WhatsApp.',
+    errorInvalidPhone: 'Please enter a valid phone number.',
+    modalTitle: 'Order Confirmed',
+    modalMessage:
+      "Thank you for your order! We're almost there — one of our team members will contact you shortly to finalize delivery details.",
+    modalBankTransferNote:
+      'To finalize your bank transfer order, please transfer the order total to the RIB below and send us your receipt on WhatsApp.',
+    modalClose: 'Back to Shop',
+    payment: {
+      sectionTitle: 'Payment Method & Procedure',
+      sectionSubtitle: 'Select your preferred payment method below.',
+      procedureHeading: 'How it works:',
+      selectedLabel: 'Payment method',
+      cod: {
+        title: 'Cash on Delivery',
+        badge: 'Cash',
+        description: 'Pay in cash directly to the courier when your parcel arrives.',
+        steps: [
+          'Fill in your delivery details and submit your order.',
+          'Our team contacts you shortly to confirm free 48h shipping.',
+          'Inspect your parcel on arrival and pay in cash to the courier.',
+        ],
+      },
+      bankTransfer: {
+        title: 'Bank Transfer (Virement)',
+        badge: 'RIB',
+        description: 'Ideal for direct gift deliveries or paying securely by bank transfer.',
+        steps: [
+          'Place your order with your delivery information.',
+          'Transfer the exact order total to the Kapsy bank RIB below.',
+          'Send your transfer receipt via WhatsApp or email so we dispatch your order immediately.',
+        ],
+        beneficiaryLabel: 'Beneficiary',
+        ribLabel: 'Bank RIB',
+        copyRib: 'Copy RIB',
+        copiedRib: 'RIB Copied!',
+        sendReceiptWhatsapp: 'Send transfer receipt on WhatsApp',
+        whatsappPrefill: 'Hello Kapsy, here is my bank transfer receipt for my order:',
+      },
+    },
+  },
+  footer: {
+    followInstagram: 'Follow our Instagram',
+    brandHeading: 'Brand',
+    infoHeading: 'Information',
+    newsletterHeading: 'Subscribe to our Newsletter',
+    newsletterPlaceholder: 'Enter your email',
+    newsletterSubmit: 'OK',
+    newsletterSubmitting: '...',
+    newsletterHint: 'Get notified about new arrivals, exclusive access, and more.',
+    newsletterSuccessTitle: 'Subscription Successful',
+    newsletterSuccessMessage:
+      "You're all set! Thanks for subscribing — you'll be first to hear about our latest drops and promotions.",
+    newsletterError: 'Could not save your subscription right now. Please try again.',
+    close: 'Close',
+    madeBy: 'Made by',
+    rights: 'All rights reserved.',
+  },
+  infoNav: {
+    about: 'About',
+    contactus: 'Contact Us',
+    privacy: 'Privacy',
+    terms: 'Terms of Use',
+    shipping: 'Shipping & Returns',
+    payment: 'Payment Policies',
+  },
+  infoPages: {
+    about: {
+      title: 'About Kapsy',
+      description: 'Discover the story, craftsmanship, and values behind Kapsy leather accessories.',
+      sections: [
+        {
+          heading: 'Passion for Timeless Leather Craftsmanship',
+          paragraphs: [
+            'At Kapsy, we take pride in creating exquisite handcrafted leather accessories that exemplify elegance, style, and durability. From distinctive bracelets to refined wallets, each piece is meticulously designed and crafted in the heart of Morocco using only the finest quality leather.',
+          ],
+        },
+        {
+          heading: 'Commitment to Uncompromising Quality',
+          paragraphs: [
+            'Quality is at the core of everything we do. Each accessory is handpicked, and our skilled artisans dedicate their expertise to handcrafting every detail—delivering leather accessories that stand the test of time.',
+          ],
+        },
+        {
+          heading: 'Distinctive Designs for the Modern Gentleman',
+          paragraphs: [
+            'Our designs unite classic charm with modern sensibility. Whether you seek a bold statement piece or a subtle accent for your outfit, our collection caters to diverse tastes.',
+          ],
+        },
+        {
+          heading: 'A Commitment to Sustainability',
+          paragraphs: [
+            'We are conscious of our environmental footprint and prioritize durable materials and responsible artisanal production practices so every piece is made to last.',
+          ],
+        },
+        {
+          heading: 'Personal Touch, Giftable Elegance',
+          paragraphs: [
+            'Every Kapsy piece is beautifully packaged in a refined gift-ready box, making it effortless to share exceptional craftsmanship with the people you care about.',
+          ],
+        },
+        {
+          heading: 'Customization — Your Signature on Leather',
+          paragraphs: [
+            'We are preparing a bespoke customization service so you can add a meaningful engraving or monogram to your leather creation.',
+          ],
+        },
+      ],
+    },
+    contactus: {
+      title: 'Contact Us',
+      description: 'Reach Kapsy customer care for orders, delivery questions, returns, or product advice.',
+      sections: [
+        {
+          heading: "Kapsy's Customer Care Team",
+          paragraphs: [
+            'Our Customer Care team is happy to assist you with product questions, online orders, delivery updates, returns, and exchanges. We are available every day from 8:00 AM to 6:00 PM.',
+          ],
+        },
+        {
+          heading: 'Contact Information',
+          paragraphs: ['Reach us directly through any of the channels below:'],
+          showContactLinks: true,
+        },
+      ],
+    },
+    privacy: {
+      title: 'Privacy Policy',
+      description: 'How Kapsy collects, uses, and protects your personal information.',
+      sections: [
+        {
+          heading: 'Introduction',
+          paragraphs: [
+            'Welcome to Kapsy. This Privacy Policy explains how we collect, use, and protect your personal information when you browse our website or place an order with us.',
+          ],
+        },
+        {
+          heading: 'Information We Collect',
+          paragraphs: ['When you place an order on Kapsy, we only collect the personal details needed to fulfill it:'],
+          bullets: ['First name', 'Last name', 'Phone number', 'Delivery address'],
+          afterBullets: 'We use this information solely to process and deliver your order smoothly.',
+        },
+        {
+          heading: 'How We Use Your Information',
+          paragraphs: ['We use the information we collect to:'],
+          bullets: [
+            'Process, confirm, and fulfill your orders',
+            'Send order confirmations and delivery updates',
+            'Respond to your customer care inquiries',
+            'Improve our store and services',
+            'Send marketing updates if you opted into our newsletter',
+          ],
+          afterBullets:
+            'Your personal information is never sold or disclosed to third parties, except to our delivery partner strictly to deliver your parcel.',
+        },
+        {
+          heading: 'Payment Information & Security',
+          paragraphs: [
+            'We do not store credit card or banking details on our website. We apply appropriate security safeguards to prevent unauthorized access, disclosure, or alteration of your data.',
+          ],
+        },
+        {
+          heading: 'Contact Us',
+          paragraphs: ['If you have any questions about this Privacy Policy or your personal data:'],
+          showContactLinks: true,
+        },
+      ],
+    },
+    terms: {
+      title: 'Terms of Use',
+      description: 'Terms and conditions governing use of the Kapsy Shop website.',
+      sections: [
+        {
+          heading: 'Introduction',
+          paragraphs: [
+            'Welcome to Kapsy. By accessing or using our website, you agree to comply with these Terms of Use.',
+          ],
+        },
+        {
+          heading: 'Intellectual Property',
+          paragraphs: [
+            'All content on this website—including text, photography, graphics, logos, and code—is the intellectual property of Kapsy and protected by applicable laws. You may not reproduce or distribute any content without prior authorization.',
+          ],
+        },
+        {
+          heading: 'Use of Website',
+          paragraphs: ['You agree to use this website solely for lawful purposes. Prohibited activities include:'],
+          bullets: [
+            'Uploading or transmitting unlawful, harmful, or offensive content',
+            'Impersonating any individual or entity',
+            'Disrupting website functionality or attempting unauthorized access',
+          ],
+        },
+        {
+          heading: 'Limitation of Liability & Updates',
+          paragraphs: [
+            'While we strive to keep all information accurate, Kapsy is not liable for indirect or consequential damages arising from use of the website or external links. We may update these Terms from time to time.',
+          ],
+        },
+        {
+          heading: 'Contact Us',
+          paragraphs: ['If you have any questions regarding these Terms of Use:'],
+          showContactLinks: true,
+        },
+      ],
+    },
+    shipping: {
+      title: 'Shipping & Returns',
+      description: 'Free 48-hour shipping across Morocco and Kapsy return policy.',
+      sections: [
+        {
+          heading: 'Free Shipping Across Morocco',
+          paragraphs: [
+            'We offer complimentary shipping on all orders anywhere in Morocco—whether you are in a major city or a smaller town, delivery to your doorstep is free.',
+          ],
+        },
+        {
+          heading: 'Fast & Reliable 48h Delivery',
+          paragraphs: [
+            'We strive to deliver your parcel within 48 hours in over 95% of cases via our trusted delivery partners.',
+          ],
+        },
+        {
+          heading: 'Free Immediate Returns',
+          paragraphs: [
+            'You may inspect your parcel upon delivery: if you spot any issue at handover, immediate return is completely free. Once accepted upon delivery, subsequent returns are at the customer’s expense.',
+          ],
+        },
+        {
+          heading: 'Current Shipping Coverage',
+          paragraphs: [
+            'We currently ship exclusively within Morocco and are actively working to expand to international destinations soon.',
+          ],
+        },
+        {
+          heading: 'Gift-Ready Packaging',
+          paragraphs: [
+            'Every order arrives in an elegant gift-ready case so gifting a Kapsy piece is effortless.',
+          ],
+        },
+      ],
+    },
+    payment: {
+      title: 'Payment Policies',
+      description: 'Accepted payment methods at Kapsy Shop: Cash on Delivery and Bank Transfer.',
+      sections: [
+        {
+          heading: '1. Cash on Delivery',
+          paragraphs: [
+            'At Kapsy, we believe in convenience and trust. You can pay in cash directly to the courier when your order arrives at your doorstep.',
+          ],
+          bullets: [
+            'Select "Cash on Delivery" when checking out.',
+            'Our team confirms your address and dispatches free 48h delivery.',
+            'Inspect your parcel upon delivery and pay in cash.',
+          ],
+        },
+        {
+          heading: '2. Bank Transfer (Virement)',
+          paragraphs: [
+            'We also accept bank transfers—ideal when sending a gift directly to a recipient or paying remotely.',
+          ],
+          bullets: [
+            'Select "Bank Transfer (Virement)" during checkout.',
+            'Transfer your order total to the Kapsy bank RIB below.',
+            'Send your transfer receipt via WhatsApp or email so we ship your order right away.',
+          ],
+          showBankRib: true,
+        },
+        {
+          heading: 'Need Help?',
+          paragraphs: ['Reach out via email or WhatsApp if you have any payment questions:'],
+          showContactLinks: true,
+        },
+      ],
+    },
+  },
+  notFound: {
+    title: 'Page Not Found',
+    description: "Sorry, the page you're looking for doesn't exist or has been moved.",
+    backHome: 'Back to Home',
+  },
+};
+
+const ar: Dictionary = {
+  meta: {
+    siteTitle: 'كابسي شوب — أساور ومحافظ جلدية مصنوعة يدوياً',
+    siteDescription:
+      'اكتشف أساور ومحافظ من الجلد الطبيعي المصنوع يدوياً في المغرب. توصيل مجاني خلال 48 ساعة والدفع عند الاستلام.',
+    productsTitle: 'المتجر | كابسي شوب',
+    productsDescription:
+      'تصفح مجموعتنا الحرفية من الأساور والمحافظ الجلدية المصنوعة يدوياً في المغرب.',
+    cartTitle: 'السلة وإتمام الطلب | كابسي شوب',
+    cartDescription: 'أكمل طلبك من كابسي مع توصيل مجاني في جميع أنحاء المغرب والدفع عند الاستلام.',
+  },
+  nav: {
+    home: 'الرئيسية',
+    shop: 'المتجر',
+    about: 'من نحن',
+    contact: 'اتصل بنا',
+    cartLabel: 'فتح السلة',
+    openMenu: 'فتح القائمة',
+    closeMenu: 'إغلاق القائمة',
+    switchLanguage: 'تغيير اللغة',
+  },
+  home: {
+    badge: 'جلد طبيعي مصنوع يدوياً · المغرب',
+    heroTitle: 'ليس مجرد سوار',
+    heroSubtitle: 'بل هو لمسة قوة وأناقة',
+    heroDescription:
+      'أساور ومحافظ من الجلد الطبيعي الفاخر مصنوعة يدوياً على أيدي حرفيين مغاربة شغوفين، مصممة لتمنح إطلالتك اليومية تميزاً يدوم.',
+    ctaShop: 'تسوق الآن',
+    ctaStory: 'قصتنا وحرفتنا',
+    features: {
+      craftTitle: 'صناعة يدوية 100% في المغرب',
+      craftDesc: 'جلد طبيعي مختار بعناية وتشطيب حرفي دقيق مصمم ليدوم لسنوات.',
+      deliveryTitle: 'توصيل مجاني خلال 48 ساعة',
+      deliveryDesc: 'شحن سريع ومجاني إلى باب منزلك في جميع مدن ومناطق المغرب.',
+      codTitle: 'الدفع عند الاستلام',
+      codDesc: 'اطلب بكل ثقة وادفع نقداً عند استلام طلبك ومعاينته.',
+    },
+    featuredTitle: 'قطعنا المختارة',
+    featuredSubtitle: 'أبرز إبداعاتنا الجلدية الأكثر طلباً.',
+    viewAll: 'عرض المجموعة كاملة',
+    bannerEyebrow: 'الحرفية المغربية الأصيلة',
+    bannerTitle: 'الجلد الحرفي الفاخر على معصمك',
+    bannerDesc:
+      'كل قطعة من كابسي تُصنع بعناية فائقة وتصلك في علبة أنيقة جاهزة للإهداء — مثالية لنفسك أو كهدية مميزة لمن تحب.',
+    bannerCta: 'استكشف المجموعة',
+  },
+  products: {
+    heroEyebrow: 'مجموعة كابسي',
+    heroTitle: 'الجلد الحرفي الفاخر على معصمك',
+    heroDesc:
+      'أساور ومحافظ جلدية عالية الجودة، مصنوعة يدوياً على أيدي حرفيين شغوفين. قطع فريدة، متينة وأنيقة، مصممة لترافقك عبر الزمن.',
+    collectionTitle: 'تصفح المجموعة',
+    filterAll: 'الكل',
+    filterBracelet: 'الأساور',
+    filterWallet: 'المحافظ',
+    sortLabel: 'ترتيب حسب',
+    sortPriceAsc: 'السعر: من الأقل إلى الأعلى',
+    sortPriceDesc: 'السعر: من الأعلى إلى الأقل',
+    sortName: 'الاسم (أ – ي)',
+    itemsCount: 'منتجات',
+    addToCart: 'إضافة إلى السلة',
+    addedToCart: 'تمت الإضافة!',
+    viewProduct: 'عرض المنتج',
+    emptyTitle: 'لم يتم العثور على منتجات',
+    emptyDesc: 'جرّب اختيار فئة أخرى أو عد قريباً لاكتشاف إصداراتنا الجديدة.',
+    resetFilter: 'عرض الكل',
+  },
+  productDetail: {
+    breadcrumbHome: 'الرئيسية',
+    breadcrumbShop: 'المتجر',
+    colors: 'الألوان',
+    materials: 'المواد',
+    size: 'المقاس',
+    quantity: 'الكمية',
+    addToCart: 'إضافة إلى السلة',
+    notFoundTitle: 'المنتج غير موجود',
+    notFoundDesc: 'هذا المنتج غير موجود أو لم يعد متوفراً في متجرنا حالياً.',
+    backToShop: 'العودة إلى المتجر',
+    trustDelivery: 'توصيل مجاني في جميع أنحاء المغرب خلال 48 ساعة',
+    trustCod: 'الدفع نقداً عند الاستلام',
+    trustReturns: 'إرجاع فوري مجاني عند الاستلام',
+  },
+  cart: {
+    drawerTitle: 'سلة التسوق',
+    pageTitle: 'سلة التسوق',
+    pageSubtitle: 'راجع منتجاتك وأدخل معلومات التوصيل لإتمام طلبك.',
+    emptyTitle: 'سلة التسوق فارغة',
+    emptyDesc: 'تصفح مجموعتنا من الأساور والمحافظ المصنوعة يدوياً لاختيار قطعتك المفضلة.',
+    browseProducts: 'تصفح المنتجات',
+    remove: 'إزالة',
+    clearCart: 'إفراغ السلة',
+    subtotal: 'المجموع الفرعي',
+    shipping: 'التوصيل',
+    shippingFree: 'مجاني',
+    total: 'الإجمالي',
+    goToCheckout: 'إتمام الطلب',
+    continueShopping: 'متابعة التسوق',
+    closeDrawer: 'إغلاق السلة',
+    formTitle: 'معلومات التوصيل',
+    paymentBadge: 'الدفع عند الاستلام (نقداً)',
+    lastName: 'النسب (الاسم العائلي)',
+    lastNamePlaceholder: 'أدخل اسمك العائلي',
+    firstName: 'الاسم الشخصي',
+    firstNamePlaceholder: 'أدخل اسمك الشخصي',
+    phone: 'رقم الهاتف',
+    phonePlaceholder: 'مثال: 06 12 34 56 78',
+    address: 'عنوان التوصيل الكامل',
+    addressPlaceholder: 'المدينة، الحي، الشارع ورقم المنزل...',
+    submitOrder: 'تأكيد الطلب',
+    submittingOrder: 'جارٍ إرسال الطلب...',
+    errorGeneric: 'حدث خطأ أثناء إرسال طلبك. يرجى المحاولة مرة أخرى أو التواصل معنا عبر واتساب.',
+    errorInvalidPhone: 'يرجى إدخال رقم هاتف صحيح.',
+    modalTitle: 'تم تأكيد طلبك بنجاح',
+    modalMessage:
+      'شكراً لطلبك من كابسي! سيتواصل معك أحد أعضاء فريقنا قريباً جداً لتأكيد تفاصيل التوصيل.',
+    modalBankTransferNote:
+      'لإتمام طلبك عبر التحويل البنكي، يرجى تحويل المبلغ الإجمالي إلى رقم الحساب (RIB) أدناه ثم إرسال إيصال التحويل عبر واتساب.',
+    modalClose: 'العودة إلى المتجر',
+    payment: {
+      sectionTitle: 'طريقة الدفع والإجراءات',
+      sectionSubtitle: 'اختر وسيلة الدفع الأنسب لك لإتمام الطلب.',
+      procedureHeading: 'خطوات الدفع:',
+      selectedLabel: 'طريقة الدفع',
+      cod: {
+        title: 'الدفع عند الاستلام',
+        badge: 'نقداً',
+        description: 'ادفع نقداً مباشرة للموزع عند استلام طلبك ومعاينته.',
+        steps: [
+          'أدخل معلومات التوصيل الخاصة بك وقم بتأكيد الطلب.',
+          'يتواصل معك فريقنا قريباً لتأكيد التوصيل المجاني خلال 48 ساعة.',
+          'افحص طلبك عند الاستلام ثم ادفع المبلغ نقداً للموزع.',
+        ],
+      },
+      bankTransfer: {
+        title: 'التحويل البنكي (Virement)',
+        badge: 'RIB',
+        description: 'خيار مثالي لإرسال هدية مباشرة أو للدفع عن بُعد عبر التحويل البنكي.',
+        steps: [
+          'أكمل طلبك بإدخال معلومات التوصيل وتأكيده.',
+          'قم بتحويل المبلغ الإجمالي للطلب إلى رقم الحساب البنكي (RIB) أدناه.',
+          'أرسل صورة إيصال التحويل عبر واتساب أو البريد الإلكتروني ليتم شحن طلبك فوراً.',
+        ],
+        beneficiaryLabel: 'المستفيد',
+        ribLabel: 'رقم الحساب (RIB)',
+        copyRib: 'نسخ الـ RIB',
+        copiedRib: 'تم النسخ!',
+        sendReceiptWhatsapp: 'إرسال إيصال التحويل عبر واتساب',
+        whatsappPrefill: 'مرحباً كابسي، هذا إيصال التحويل البنكي الخاص بطلبي:',
+      },
+    },
+  },
+  footer: {
+    followInstagram: 'تابعنا على إنستغرام',
+    brandHeading: 'العلامة',
+    infoHeading: 'معلومات',
+    newsletterHeading: 'اشترك في النشرة البريدية',
+    newsletterPlaceholder: 'أدخل بريدك الإلكتروني',
+    newsletterSubmit: 'اشتراك',
+    newsletterSubmitting: '...',
+    newsletterHint: 'كن أول من يعرف عن الإصدارات الجديدة والعروض الحصرية.',
+    newsletterSuccessTitle: 'تم الاشتراك بنجاح',
+    newsletterSuccessMessage:
+      'شكراً لانضمامك إلى مجتمع كابسي! ستصلك أخبار أحدث إبداعاتنا وعروضنا الحصرية.',
+    newsletterError: 'تعذر حفظ اشتراكك حالياً. يرجى المحاولة لاحقاً.',
+    close: 'إغلاق',
+    madeBy: 'تطوير',
+    rights: 'جميع الحقوق محفوظة.',
+  },
+  infoNav: {
+    about: 'من نحن',
+    contactus: 'اتصل بنا',
+    privacy: 'سياسة الخصوصية',
+    terms: 'شروط الاستخدام',
+    shipping: 'الشحن والإرجاع',
+    payment: 'سياسة الدفع',
+  },
+  infoPages: {
+    about: {
+      title: 'عن كابسي',
+      description: 'تعرف على قصة علامة كابسي المغربية وشغفها بصناعة الإكسسوارات الجلدية اليدوية.',
+      sections: [
+        {
+          heading: 'شغف بالحرفية الجلدية الأصيلة',
+          paragraphs: [
+            'في كابسي، نفخر بصناعة إكسسوارات جلدية يدوية فاخرة تجمع بين الأناقة، التميز، والمتانة. من الأساور اللافتة إلى المحافظ الراقية، تُصمم وتُصنع كل قطعة بعناية فائقة في قلب المغرب باستخدام أجود أنواع الجلد الطبيعي.',
+          ],
+        },
+        {
+          heading: 'التزام لا يقبل المساومة بالجودة',
+          paragraphs: [
+            'الجودة هي جوهر كل ما نقوم به. يتم اختيار كل خامة بعناية ويكرّس حرفيونا المهرة خبرتهم للعناية بأدق التفاصيل، لتصلك قطعة جلدية تحتفظ برونقها وأناقتها لسنوات طويلة.',
+          ],
+        },
+        {
+          heading: 'تصاميم عصرية للرجل الحديث',
+          paragraphs: [
+            'تجمع تصاميمنا بين سحر الكلاسيكية وروح العصر. سواء كنت تبحث عن قطعة بارزة أو لمسة راقية تكمل بها إطلالتك، ستجد في مجموعتنا ما يعكس شخصيتك.',
+          ],
+        },
+        {
+          heading: 'التزام بالاستدامة والمسؤولية',
+          paragraphs: [
+            'نحرص على اختيار خامات متينة واعتماد أساليب إنتاج حرفية مسؤولة تضمن عمرًا طويلاً لكل قطعة وتقلل من الأثر البيئي.',
+          ],
+        },
+        {
+          heading: 'تغليف أنيق جاهز للإهداء',
+          paragraphs: [
+            'تصلك كل قطعة من كابسي في علبة فاخرة ومرتبة بعناية، لتكون جاهزة للإهداء مباشرة لمن تحب.',
+          ],
+        },
+        {
+          heading: 'التخصيص — بصمتك الخاصة على الجلد',
+          paragraphs: [
+            'نعمل قريباً على إطلاق خدمة التخصيص والنقش حسب الطلب لتتمكن من إضافة أحرفك الأولى أو لمستك الشخصية على قطعتك الجلدية.',
+          ],
+        },
+      ],
+    },
+    contactus: {
+      title: 'اتصل بنا',
+      description: 'تواصل مع فريق خدمة عملاء كابسي للاستفسار عن المنتجات أو الطلبات أو التوصيل.',
+      sections: [
+        {
+          heading: 'فريق خدمة عملاء كابسي',
+          paragraphs: [
+            'يسعد فريقنا بمساعدتك في جميع استفساراتك حول المنتجات، الطلبات عبر الإنترنت، التوصيل، الإرجاع أو الاستبدال. نحن متواجدون يومياً من الساعة 8 صباحاً حتى 6 مساءً.',
+          ],
+        },
+        {
+          heading: 'معلومات التواصل المباشر',
+          paragraphs: ['اختر وسيلة التواصل الأنسب لك:'],
+          showContactLinks: true,
+        },
+      ],
+    },
+    privacy: {
+      title: 'سياسة الخصوصية',
+      description: 'كيف تقوم كابسي بجمع واستخدام وحماية معلوماتك الشخصية.',
+      sections: [
+        {
+          heading: 'مقدمة',
+          paragraphs: [
+            'مرحباً بك في كابسي. توضح سياسة الخصوصية هذه كيفية جمع معلوماتك الشخصية واستخدامها وحمايتها عند تصفح موقعنا أو تقديم طلب شراء.',
+          ],
+        },
+        {
+          heading: 'المعلومات التي نجمعها',
+          paragraphs: ['عند إجراء طلب عبر كابسي، نجمع فقط المعلومات الضرورية لتنفيذ طلبك:'],
+          bullets: ['الاسم الشخصي', 'النسب (الاسم العائلي)', 'رقم الهاتف', 'عنوان التوصيل'],
+          afterBullets: 'نستخدم هذه البيانات حصرياً لمعالجة طلبك وتوصيله إليك بأفضل شكل ممكن.',
+        },
+        {
+          heading: 'كيف نستخدم معلوماتك',
+          paragraphs: ['نستخدم البيانات التي نجمعها للأغراض التالية:'],
+          bullets: [
+            'معالجة وتأكيد وتوصيل طلباتك',
+            'إرسال تحديثات حول حالة الطلب والتوصيل',
+            'الرد على استفساراتك وطلبات خدمة العملاء',
+            'تحسين متجرنا وجودة خدماتنا',
+            'إرسال أخبارنا وعروضنا في حال اشتراكك في النشرة البريدية',
+          ],
+          afterBullets:
+            'لا يتم بيع معلوماتك الشخصية أو مشاركتها مع أي طرف ثالث باستثناء شركة التوصيل بغرض إيصال طلبك.',
+        },
+        {
+          heading: 'معلومات الدفع والأمان',
+          paragraphs: [
+            'لا نقوم بتخزين أي بيانات بطاقات بنكية على موقعنا، ونتخذ الإجراءات الأمنية المناسبة لحماية بياناتك من أي وصول غير مصرح به.',
+          ],
+        },
+        {
+          heading: 'تواصل معنا',
+          paragraphs: ['لأي استفسار حول سياسة الخصوصية أو بياناتك الشخصية:'],
+          showContactLinks: true,
+        },
+      ],
+    },
+    terms: {
+      title: 'شروط الاستخدام',
+      description: 'الشروط والأحكام المنظمة لاستخدام موقع كابسي شوب.',
+      sections: [
+        {
+          heading: 'مقدمة',
+          paragraphs: [
+            'مرحباً بك في كابسي. بدخولك إلى هذا الموقع أو استخدامه فإنك توافق على الالتزام بشروط الاستخدام الموضحة أدناه.',
+          ],
+        },
+        {
+          heading: 'الملكية الفكرية',
+          paragraphs: [
+            'جميع المحتويات المعروضة على هذا الموقع من نصوص وصور وشعارات وتصاميم مملوكة لعلامة كابسي ومحمية بموجب القوانين المعمول بها. لا يجوز نسخها أو إعادة توزيعها دون إذن مسبق.',
+          ],
+        },
+        {
+          heading: 'استخدام الموقع',
+          paragraphs: ['تتعهد باستخدام الموقع لأغراض مشروعة فقط، ويُحظر على وجه الخصوص:'],
+          bullets: [
+            'نشر أو إرسال أي محتوى غير قانوني أو ضار أو مسيء',
+            'انتحال شخصية أي فرد أو جهة',
+            'محاولة تعطيل الموقع أو الوصول غير المصرح به إلى خوادمه',
+          ],
+        },
+        {
+          heading: 'حدود المسؤولية والتعديلات',
+          paragraphs: [
+            'نحرص على دقة المعلومات المعروضة وتحديثها باستمرار، ولا تتحمل كابسي أي مسؤولية عن أضرار غير مباشرة قد تنجم عن استخدام الموقع أو الروابط الخارجية. نحتفظ بحق تحديث هذه الشروط في أي وقت.',
+          ],
+        },
+        {
+          heading: 'الاستفسارات',
+          paragraphs: ['لأي سؤال يتعلق بشروط الاستخدام:'],
+          showContactLinks: true,
+        },
+      ],
+    },
+    shipping: {
+      title: 'الشحن والإرجاع',
+      description: 'توصيل مجاني خلال 48 ساعة في جميع أنحاء المغرب وسياسة الإرجاع لدى كابسي.',
+      sections: [
+        {
+          heading: 'توصيل مجاني في جميع أنحاء المغرب',
+          paragraphs: [
+            'يسعدنا تقديم خدمة التوصيل المجاني لجميع الطلبات داخل المغرب، سواء كنت في مدينة كبرى أو منطقة بعيدة، حتى باب منزلك دون أي رسوم إضافية.',
+          ],
+        },
+        {
+          heading: 'توصيل سريع وموثوق خلال 48 ساعة',
+          paragraphs: [
+            'نحرص على إيصال طلبك خلال 48 ساعة في أكثر من 95% من الحالات بالتعاون مع شركة توصيل محترفة وموثوقة.',
+          ],
+        },
+        {
+          heading: 'إرجاع فوري مجاني عند الاستلام',
+          paragraphs: [
+            'يمكنك فحص طلبك عند استلامه: في حال وجود أي ملاحظة لحظة التسليم يكون الإرجاع الفوري مجانياً بالكامل. وبعد قبول الطلب عند الاستلام، تكون تكاليف أي إرجاع لاحق على عاتق الزبون.',
+          ],
+        },
+        {
+          heading: 'نطاق التوصيل الحالي',
+          paragraphs: [
+            'تتوفر خدمة الشحن حالياً داخل المغرب فقط، ونعمل على توسيع خدماتنا قريباً لتشمل الشحن الدولي.',
+          ],
+        },
+        {
+          heading: 'تغليف هدايا كابسي',
+          paragraphs: [
+            'يصل كل طلب في علبة أنيقة وجاهزة للإهداء لتمنح أحباءك تجربة استثنائية دون عناء.',
+          ],
+        },
+      ],
+    },
+    payment: {
+      title: 'سياسة الدفع',
+      description: 'وسائل الدفع المعتمدة في كابسي شوب: الدفع عند الاستلام والتحويل البنكي.',
+      sections: [
+        {
+          heading: '1. الدفع عند الاستلام (نقداً)',
+          paragraphs: [
+            'في كابسي نضع راحتك وثقتك في المقام الأول، حيث يمكنك الدفع نقداً مباشرة للموزع عند وصول طلبك.',
+          ],
+          bullets: [
+            'اختر «الدفع عند الاستلام» عند تأكيد السلة.',
+            'يتواصل معك فريقنا لتأكيد العنوان والشحن المجاني خلال 48 ساعة.',
+            'عاين طلبك عند الاستلام ثم ادفع نقداً.',
+          ],
+        },
+        {
+          heading: '2. التحويل البنكي (RIB)',
+          paragraphs: [
+            'نوفر أيضاً إمكانية الدفع عبر التحويل البنكي، وهو مثالي لإرسال هدية مباشرة أو للدفع عن بُعد.',
+          ],
+          bullets: [
+            'اختر «التحويل البنكي» عند إتمام طلبك.',
+            'حوّل المبلغ الإجمالي إلى رقم الحساب البنكي (RIB) الخاص بكابسي أدناه.',
+            'أرسل إيصال التحويل عبر واتساب أو البريد الإلكتروني لتأكيد الشحن الفوري.',
+          ],
+          showBankRib: true,
+        },
+        {
+          heading: 'هل لديك استفسار؟',
+          paragraphs: ['تواصل معنا عبر البريد الإلكتروني أو واتساب لأي سؤال حول الدفع:'],
+          showContactLinks: true,
+        },
+      ],
+    },
+  },
+  notFound: {
+    title: 'الصفحة غير موجودة',
+    description: 'عذراً، الصفحة التي تبحث عنها غير موجودة أو تم نقلها.',
+    backHome: 'العودة إلى الرئيسية',
+  },
+};
+
+const dictionaries: Record<Locale, Dictionary> = { fr, en, ar };
+
+export function getDictionary(locale: Locale): Dictionary {
+  return dictionaries[locale] ?? dictionaries.fr;
+}

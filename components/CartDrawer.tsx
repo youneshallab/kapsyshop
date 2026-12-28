@@ -2,11 +2,11 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ShoppingBag, X } from 'lucide-react';
+import { ArrowRight, ShoppingBag, Truck, X } from 'lucide-react';
 import { selectCartCount, selectCartTotal, useCartStore } from '@/store/cartStore';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 import type { Locale } from '@/lib/i18n/config';
-import { cn, formatPrice } from '@/lib/utils';
+import { calculateOrderTotal, cn, formatPrice } from '@/lib/utils';
 import CartItemRow from './CartItemRow';
 
 interface CartDrawerProps {
@@ -25,7 +25,15 @@ export default function CartDrawer({ locale, dict }: CartDrawerProps) {
     removeItem,
   } = useCartStore();
 
-  const total = selectCartTotal(items);
+  const rawSubtotal = selectCartTotal(items);
+  const {
+    subtotal,
+    shipping,
+    total,
+    isFreeShipping,
+    remainingForFreeShipping,
+    progressPercent,
+  } = calculateOrderTotal(rawSubtotal);
   const count = selectCartCount(items);
 
   useEffect(() => {
@@ -130,12 +138,50 @@ export default function CartDrawer({ locale, dict }: CartDrawerProps) {
         <div className="border-t border-slate-200 bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:py-5">
           {items.length > 0 ? (
             <>
+              {/* Free shipping progress banner */}
+              <div
+                className={cn(
+                  'mb-4 rounded-xl p-3 text-xs',
+                  isFreeShipping
+                    ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
+                    : 'border border-brand-100 bg-brand-50/70 text-brand-900'
+                )}
+              >
+                <div className="flex items-center gap-2 font-semibold">
+                  <Truck className="h-4 w-4 shrink-0" />
+                  <span>
+                    {isFreeShipping
+                      ? dict.freeShippingUnlocked
+                      : `${dict.freeShippingRemainingPrefix} ${formatPrice(remainingForFreeShipping, locale)} ${dict.freeShippingRemainingSuffix}`}
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/80">
+                  <div
+                    className={cn(
+                      'h-full rounded-full transition-all duration-300',
+                      isFreeShipping ? 'bg-emerald-600' : 'bg-brand-900'
+                    )}
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+              </div>
+
               <div className="mb-4 space-y-1.5 text-sm">
                 <div className="flex justify-between text-slate-600">
-                  <span>{dict.shipping}</span>
-                  <span className="font-semibold text-emerald-600">{dict.shippingFree}</span>
+                  <span>{dict.subtotal}</span>
+                  <span>{formatPrice(subtotal, locale)}</span>
                 </div>
-                <div className="flex justify-between text-lg font-bold text-brand-900">
+                <div className="flex justify-between text-slate-600">
+                  <span>{dict.shipping}</span>
+                  {isFreeShipping ? (
+                    <span className="font-semibold text-emerald-600">{dict.shippingFree}</span>
+                  ) : (
+                    <span className="font-semibold text-brand-900">
+                      {formatPrice(shipping, locale)}
+                    </span>
+                  )}
+                </div>
+                <div className="flex justify-between border-t border-slate-100 pt-1.5 text-lg font-bold text-brand-900">
                   <span>{dict.total}</span>
                   <span>{formatPrice(total, locale)}</span>
                 </div>

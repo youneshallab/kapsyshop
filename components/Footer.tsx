@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CheckCircle2, Instagram, Loader2 } from 'lucide-react';
-import { subscribeToNewsletter } from '@/lib/firebase';
+import { subscribeToNewsletter } from '@/lib/supabase';
 import { SITE_CONFIG } from '@/lib/constants';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 import type { Locale } from '@/lib/i18n/config';

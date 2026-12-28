@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Cinzel, El_Messiri, Sora } from 'next/font/google';
+import { El_Messiri, Sora } from 'next/font/google';
 import '@/app/globals.css';
 import {
   getLocaleDir,
@@ -25,13 +25,6 @@ const elMessiri = El_Messiri({
   subsets: ['arabic', 'latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-el-messiri',
-  display: 'swap',
-});
-
-const cinzel = Cinzel({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  variable: '--font-cinzel',
   display: 'swap',
 });
 
@@ -75,7 +68,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={dir}
-      className={`${sora.variable} ${elMessiri.variable} ${cinzel.variable}`}
+      className={`${sora.variable} ${elMessiri.variable}`}
     >
       <body className={`flex min-h-screen flex-col ${isRtl ? elMessiri.className : sora.className}`}>
         <Header locale={locale} dict={dict.nav} />

@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
+        hostname: 'mpmrevfmfzuyuxmvxiao.supabase.co',
+      },
+      {
+        protocol: 'https',
         hostname: 'images.ctfassets.net',
       },
     ],

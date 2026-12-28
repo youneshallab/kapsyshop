@@ -99,20 +99,25 @@ export interface Dictionary {
     subtotal: string;
     shipping: string;
     shippingFree: string;
+    freeShippingUnlocked: string;
+    freeShippingRemainingPrefix: string;
+    freeShippingRemainingSuffix: string;
     total: string;
     goToCheckout: string;
     continueShopping: string;
     closeDrawer: string;
     formTitle: string;
     paymentBadge: string;
-    lastName: string;
-    lastNamePlaceholder: string;
-    firstName: string;
-    firstNamePlaceholder: string;
+    fullName: string;
+    fullNamePlaceholder: string;
     phone: string;
     phonePlaceholder: string;
+    city: string;
+    cityPlaceholder: string;
     address: string;
     addressPlaceholder: string;
+    comment: string;
+    commentPlaceholder: string;
     submitOrder: string;
     submittingOrder: string;
     errorGeneric: string;
@@ -182,12 +187,13 @@ const fr: Dictionary = {
   meta: {
     siteTitle: 'Kapsy Shop — Maroquinerie & Bracelets en Cuir Artisanal',
     siteDescription:
-      'Découvrez les bracelets et portefeuilles en cuir véritable fabriqués à la main au Maroc. Livraison gratuite sous 48h et paiement à la livraison.',
+      'Découvrez les bracelets et portefeuilles en cuir véritable fabriqués à la main au Maroc. Livraison sous 48h (gratuite au-delà de 500 dhs) et paiement à la livraison.',
     productsTitle: 'Boutique | Kapsy Shop',
     productsDescription:
       'Parcourez notre collection artisanale de bracelets et portefeuilles en cuir faits main au Maroc.',
     cartTitle: 'Panier & Commande | Kapsy Shop',
-    cartDescription: 'Finalisez votre commande Kapsy avec livraison gratuite et paiement à la livraison.',
+    cartDescription:
+      'Finalisez votre commande Kapsy : livraison sous 48h partout au Maroc (30 dhs, gratuite au-delà de 500 dhs).',
   },
   nav: {
     home: 'Accueil',
@@ -210,8 +216,9 @@ const fr: Dictionary = {
     features: {
       craftTitle: '100 % Fait Main au Maroc',
       craftDesc: 'Cuir sélectionné avec soin et finitions artisanales conçues pour durer.',
-      deliveryTitle: 'Livraison Gratuite 48h',
-      deliveryDesc: 'Expédition rapide et offerte partout au Maroc, jusque chez vous.',
+      deliveryTitle: 'Livraison 48h · Gratuite > 500 dhs',
+      deliveryDesc:
+        'Expédition rapide partout au Maroc pour 30 dhs, et offerte dès que votre panier dépasse 500 dhs.',
       codTitle: 'Paiement à la Livraison',
       codDesc: 'Commandez en toute confiance et réglez en espèces à la réception.',
     },
@@ -256,7 +263,7 @@ const fr: Dictionary = {
     notFoundTitle: 'Produit introuvable',
     notFoundDesc: "Ce produit n'existe pas ou n'est plus disponible dans notre catalogue.",
     backToShop: 'Retour à la boutique',
-    trustDelivery: 'Livraison gratuite au Maroc sous 48h',
+    trustDelivery: 'Livraison 48h au Maroc (30 dhs · gratuite au-delà de 500 dhs)',
     trustCod: 'Paiement en espèces à la livraison',
     trustReturns: 'Retour immédiat gratuit à la réception',
   },
@@ -272,20 +279,25 @@ const fr: Dictionary = {
     subtotal: 'Sous-total',
     shipping: 'Livraison',
     shippingFree: 'Gratuite',
-    total: 'Total',
+    freeShippingUnlocked: 'Livraison gratuite débloquée (> 500 dhs) !',
+    freeShippingRemainingPrefix: 'Ajoutez',
+    freeShippingRemainingSuffix: 'pour profiter de la livraison gratuite (> 500 dhs)',
+    total: 'Total à payer',
     goToCheckout: 'Passer la commande',
     continueShopping: 'Continuer mes achats',
     closeDrawer: 'Fermer le panier',
     formTitle: 'Informations de livraison',
     paymentBadge: 'Paiement à la livraison (espèces)',
-    lastName: 'Nom',
-    lastNamePlaceholder: 'Votre nom',
-    firstName: 'Prénom',
-    firstNamePlaceholder: 'Votre prénom',
+    fullName: 'Nom complet',
+    fullNamePlaceholder: 'Votre nom et prénom',
     phone: 'Téléphone',
     phonePlaceholder: 'ex. 06 12 34 56 78',
+    city: 'Ville',
+    cityPlaceholder: 'Sélectionnez votre ville',
     address: 'Adresse complète',
-    addressPlaceholder: 'Ville, quartier, rue et numéro...',
+    addressPlaceholder: 'Quartier, rue, immeuble et numéro...',
+    comment: 'Commentaire (optionnel)',
+    commentPlaceholder: 'Instructions de livraison, créneau horaire, emballage cadeau...',
     submitOrder: 'Valider la commande',
     submittingOrder: 'Envoi en cours...',
     errorGeneric: "Une erreur s'est produite lors de l'envoi. Veuillez réessayer ou nous contacter sur WhatsApp.",
@@ -427,7 +439,7 @@ const fr: Dictionary = {
         {
           heading: 'Informations collectées',
           paragraphs: ['Lors d’une commande sur Kapsy, nous collectons uniquement les informations nécessaires :'],
-          bullets: ['Prénom', 'Nom', 'Numéro de téléphone', 'Adresse de livraison'],
+          bullets: ['Nom complet', 'Numéro de téléphone', 'Ville et adresse de livraison'],
           afterBullets: 'Ces données servent exclusivement au traitement et à l’acheminement de votre commande.',
         },
         {
@@ -496,12 +508,18 @@ const fr: Dictionary = {
     },
     shipping: {
       title: 'Livraison & Retours',
-      description: 'Livraison gratuite sous 48h partout au Maroc et politique de retour Kapsy.',
+      description:
+        'Tarifs de livraison au Maroc (30 dhs, gratuite pour toute commande supérieure à 500 dhs) et politique de retour Kapsy.',
       sections: [
         {
-          heading: 'Livraison gratuite partout au Maroc',
+          heading: 'Tarifs de livraison partout au Maroc',
           paragraphs: [
-            "Nous offrons la livraison gratuite pour toutes vos commandes au Maroc, que vous soyez dans une grande ville ou dans une région plus éloignée.",
+            "Les frais de livraison s'élèvent à 30 dhs partout au Maroc, que vous soyez dans une grande ville ou dans une région plus éloignée.",
+            "La livraison est offerte (gratuite) si et seulement si le montant total des articles de votre commande est strictement supérieur à 500 dhs.",
+          ],
+          bullets: [
+            'Commande inférieure ou égale à 500 dhs : frais de livraison de 30 dhs',
+            'Commande strictement supérieure à 500 dhs : livraison gratuite (0 dhs)',
           ],
         },
         {
@@ -541,7 +559,7 @@ const fr: Dictionary = {
           ],
           bullets: [
             'Sélectionnez « Paiement à la livraison » lors de la validation de votre panier.',
-            'Notre équipe confirme votre adresse et lance la livraison gratuite sous 48h.',
+            'Notre équipe confirme votre adresse et lance la livraison sous 48h.',
             'Vérifiez votre pièce à la livraison puis réglez en espèces.',
           ],
         },
@@ -576,12 +594,13 @@ const en: Dictionary = {
   meta: {
     siteTitle: 'Kapsy Shop — Handcrafted Leather Bracelets & Wallets',
     siteDescription:
-      'Discover handcrafted genuine leather bracelets and wallets made in Morocco. Free 48h delivery across Morocco and cash on delivery.',
+      'Discover handcrafted genuine leather bracelets and wallets made in Morocco. 48h delivery across Morocco (30 dhs, free over 500 dhs) and cash on delivery.',
     productsTitle: 'Shop | Kapsy Shop',
     productsDescription:
       'Browse our handcrafted collection of leather bracelets and wallets made in Morocco.',
     cartTitle: 'Cart & Checkout | Kapsy Shop',
-    cartDescription: 'Complete your Kapsy order with free shipping across Morocco and cash on delivery.',
+    cartDescription:
+      'Complete your Kapsy order with fast 48h delivery across Morocco (30 dhs, free on orders over 500 dhs).',
   },
   nav: {
     home: 'Home',
@@ -604,8 +623,9 @@ const en: Dictionary = {
     features: {
       craftTitle: '100% Handcrafted in Morocco',
       craftDesc: 'Finest quality genuine leather crafted with care to stand the test of time.',
-      deliveryTitle: 'Free 48h Shipping',
-      deliveryDesc: 'Fast, complimentary doorstep delivery anywhere in Morocco.',
+      deliveryTitle: '48h Shipping · Free > 500 dhs',
+      deliveryDesc:
+        'Fast doorstep delivery across Morocco for 30 dhs, and free whenever your items total over 500 dhs.',
       codTitle: 'Cash on Delivery',
       codDesc: 'Order with confidence and pay in cash when your parcel arrives.',
     },
@@ -650,7 +670,7 @@ const en: Dictionary = {
     notFoundTitle: 'Product not found',
     notFoundDesc: 'This item does not exist or is no longer available in our catalog.',
     backToShop: 'Back to Shop',
-    trustDelivery: 'Free delivery across Morocco within 48h',
+    trustDelivery: '48h delivery across Morocco (30 dhs · free over 500 dhs)',
     trustCod: 'Pay in cash on delivery',
     trustReturns: 'Free immediate return at delivery',
   },
@@ -666,20 +686,25 @@ const en: Dictionary = {
     subtotal: 'Subtotal',
     shipping: 'Shipping',
     shippingFree: 'Free',
-    total: 'Total',
+    freeShippingUnlocked: 'Free shipping unlocked (> 500 dhs)!',
+    freeShippingRemainingPrefix: 'Add',
+    freeShippingRemainingSuffix: 'more for free shipping (> 500 dhs)',
+    total: 'Total to Pay',
     goToCheckout: 'Go to Checkout',
     continueShopping: 'Continue shopping',
     closeDrawer: 'Close cart',
     formTitle: 'Delivery Information',
     paymentBadge: 'Payment on delivery (cash)',
-    lastName: 'Last Name',
-    lastNamePlaceholder: 'Enter your last name',
-    firstName: 'First Name',
-    firstNamePlaceholder: 'Enter your first name',
+    fullName: 'Full Name',
+    fullNamePlaceholder: 'Enter your full name',
     phone: 'Phone Number',
     phonePlaceholder: 'e.g. +212 6 12 34 56 78',
+    city: 'City',
+    cityPlaceholder: 'Select your city',
     address: 'Delivery Address',
-    addressPlaceholder: 'City, neighborhood, street address...',
+    addressPlaceholder: 'Neighborhood, street, building & apartment...',
+    comment: 'Comment (optional)',
+    commentPlaceholder: 'Delivery notes, preferred time, gift note...',
     submitOrder: 'Place Order',
     submittingOrder: 'Submitting...',
     errorGeneric: 'Something went wrong while submitting your order. Please try again or reach out on WhatsApp.',
@@ -701,7 +726,7 @@ const en: Dictionary = {
         description: 'Pay in cash directly to the courier when your parcel arrives.',
         steps: [
           'Fill in your delivery details and submit your order.',
-          'Our team contacts you shortly to confirm free 48h shipping.',
+          'Our team contacts you shortly to confirm 48h shipping.',
           'Inspect your parcel on arrival and pay in cash to the courier.',
         ],
       },
@@ -821,7 +846,7 @@ const en: Dictionary = {
         {
           heading: 'Information We Collect',
           paragraphs: ['When you place an order on Kapsy, we only collect the personal details needed to fulfill it:'],
-          bullets: ['First name', 'Last name', 'Phone number', 'Delivery address'],
+          bullets: ['Full name', 'Phone number', 'City and delivery address'],
           afterBullets: 'We use this information solely to process and deliver your order smoothly.',
         },
         {
@@ -890,12 +915,17 @@ const en: Dictionary = {
     },
     shipping: {
       title: 'Shipping & Returns',
-      description: 'Free 48-hour shipping across Morocco and Kapsy return policy.',
+      description: 'Shipping rates across Morocco (30 dhs, free on orders over 500 dhs) and Kapsy return policy.',
       sections: [
         {
-          heading: 'Free Shipping Across Morocco',
+          heading: 'Shipping Rates Across Morocco',
           paragraphs: [
-            'We offer complimentary shipping on all orders anywhere in Morocco—whether you are in a major city or a smaller town, delivery to your doorstep is free.',
+            'Standard doorstep delivery across Morocco is 30 dhs, whether you are in a major city or a smaller town.',
+            'Shipping is completely free if and only if the subtotal of the items in your order is strictly greater than 500 dhs.',
+          ],
+          bullets: [
+            'Orders up to 500 dhs (≤ 500 dhs): 30 dhs shipping fee',
+            'Orders strictly above 500 dhs (> 500 dhs): Free shipping (0 dhs)',
           ],
         },
         {
@@ -935,7 +965,7 @@ const en: Dictionary = {
           ],
           bullets: [
             'Select "Cash on Delivery" when checking out.',
-            'Our team confirms your address and dispatches free 48h delivery.',
+            'Our team confirms your address and dispatches 48h delivery.',
             'Inspect your parcel upon delivery and pay in cash.',
           ],
         },
@@ -970,12 +1000,13 @@ const ar: Dictionary = {
   meta: {
     siteTitle: 'كابسي شوب — أساور ومحافظ جلدية مصنوعة يدوياً',
     siteDescription:
-      'اكتشف أساور ومحافظ من الجلد الطبيعي المصنوع يدوياً في المغرب. توصيل مجاني خلال 48 ساعة والدفع عند الاستلام.',
+      'اكتشف أساور ومحافظ من الجلد الطبيعي المصنوع يدوياً في المغرب. توصيل خلال 48 ساعة (30 د.م. ومجاني للطلبات فوق 500 د.م.) والدفع عند الاستلام.',
     productsTitle: 'المتجر | كابسي شوب',
     productsDescription:
       'تصفح مجموعتنا الحرفية من الأساور والمحافظ الجلدية المصنوعة يدوياً في المغرب.',
     cartTitle: 'السلة وإتمام الطلب | كابسي شوب',
-    cartDescription: 'أكمل طلبك من كابسي مع توصيل مجاني في جميع أنحاء المغرب والدفع عند الاستلام.',
+    cartDescription:
+      'أكمل طلبك من كابسي مع توصيل خلال 48 ساعة في جميع أنحاء المغرب (30 د.م.، ومجاني فوق 500 د.م.).',
   },
   nav: {
     home: 'الرئيسية',
@@ -998,8 +1029,9 @@ const ar: Dictionary = {
     features: {
       craftTitle: 'صناعة يدوية 100% في المغرب',
       craftDesc: 'جلد طبيعي مختار بعناية وتشطيب حرفي دقيق مصمم ليدوم لسنوات.',
-      deliveryTitle: 'توصيل مجاني خلال 48 ساعة',
-      deliveryDesc: 'شحن سريع ومجاني إلى باب منزلك في جميع مدن ومناطق المغرب.',
+      deliveryTitle: 'توصيل خلال 48 ساعة · مجاني فوق 500 د.م.',
+      deliveryDesc:
+        'شحن سريع إلى باب منزلك في جميع أنحاء المغرب بـ 30 د.م.، ومجاني عند تجاوز قيمة المنتجات 500 د.م.',
       codTitle: 'الدفع عند الاستلام',
       codDesc: 'اطلب بكل ثقة وادفع نقداً عند استلام طلبك ومعاينته.',
     },
@@ -1044,7 +1076,7 @@ const ar: Dictionary = {
     notFoundTitle: 'المنتج غير موجود',
     notFoundDesc: 'هذا المنتج غير موجود أو لم يعد متوفراً في متجرنا حالياً.',
     backToShop: 'العودة إلى المتجر',
-    trustDelivery: 'توصيل مجاني في جميع أنحاء المغرب خلال 48 ساعة',
+    trustDelivery: 'توصيل خلال 48 ساعة في المغرب (30 د.م. · مجاني فوق 500 د.م.)',
     trustCod: 'الدفع نقداً عند الاستلام',
     trustReturns: 'إرجاع فوري مجاني عند الاستلام',
   },
@@ -1060,20 +1092,25 @@ const ar: Dictionary = {
     subtotal: 'المجموع الفرعي',
     shipping: 'التوصيل',
     shippingFree: 'مجاني',
-    total: 'الإجمالي',
+    freeShippingUnlocked: 'مبروك! حصلت على توصيل مجاني (أكثر من 500 د.م.)',
+    freeShippingRemainingPrefix: 'أضف',
+    freeShippingRemainingSuffix: 'للاستفادة من التوصيل المجاني (أكثر من 500 د.م.)',
+    total: 'المبلغ الإجمالي للدفع',
     goToCheckout: 'إتمام الطلب',
     continueShopping: 'متابعة التسوق',
     closeDrawer: 'إغلاق السلة',
     formTitle: 'معلومات التوصيل',
     paymentBadge: 'الدفع عند الاستلام (نقداً)',
-    lastName: 'النسب (الاسم العائلي)',
-    lastNamePlaceholder: 'أدخل اسمك العائلي',
-    firstName: 'الاسم الشخصي',
-    firstNamePlaceholder: 'أدخل اسمك الشخصي',
+    fullName: 'الاسم الكامل',
+    fullNamePlaceholder: 'أدخل اسمك الكامل',
     phone: 'رقم الهاتف',
     phonePlaceholder: 'مثال: 06 12 34 56 78',
+    city: 'المدينة',
+    cityPlaceholder: 'اختر مدينتك',
     address: 'عنوان التوصيل الكامل',
-    addressPlaceholder: 'المدينة، الحي، الشارع ورقم المنزل...',
+    addressPlaceholder: 'الحي، الشارع، العمارة ورقم الشقة...',
+    comment: 'تعليق أو ملاحظة (اختياري)',
+    commentPlaceholder: 'تعليمات التوصيل، الوقت المناسب، ملاحظة للهدية...',
     submitOrder: 'تأكيد الطلب',
     submittingOrder: 'جارٍ إرسال الطلب...',
     errorGeneric: 'حدث خطأ أثناء إرسال طلبك. يرجى المحاولة مرة أخرى أو التواصل معنا عبر واتساب.',
@@ -1095,7 +1132,7 @@ const ar: Dictionary = {
         description: 'ادفع نقداً مباشرة للموزع عند استلام طلبك ومعاينته.',
         steps: [
           'أدخل معلومات التوصيل الخاصة بك وقم بتأكيد الطلب.',
-          'يتواصل معك فريقنا قريباً لتأكيد التوصيل المجاني خلال 48 ساعة.',
+          'يتواصل معك فريقنا قريباً لتأكيد التوصيل خلال 48 ساعة.',
           'افحص طلبك عند الاستلام ثم ادفع المبلغ نقداً للموزع.',
         ],
       },
@@ -1215,7 +1252,7 @@ const ar: Dictionary = {
         {
           heading: 'المعلومات التي نجمعها',
           paragraphs: ['عند إجراء طلب عبر كابسي، نجمع فقط المعلومات الضرورية لتنفيذ طلبك:'],
-          bullets: ['الاسم الشخصي', 'النسب (الاسم العائلي)', 'رقم الهاتف', 'عنوان التوصيل'],
+          bullets: ['الاسم الكامل', 'رقم الهاتف', 'المدينة وعنوان التوصيل'],
           afterBullets: 'نستخدم هذه البيانات حصرياً لمعالجة طلبك وتوصيله إليك بأفضل شكل ممكن.',
         },
         {
@@ -1284,12 +1321,17 @@ const ar: Dictionary = {
     },
     shipping: {
       title: 'الشحن والإرجاع',
-      description: 'توصيل مجاني خلال 48 ساعة في جميع أنحاء المغرب وسياسة الإرجاع لدى كابسي.',
+      description: 'تكاليف التوصيل في المغرب (30 د.م. ومجاني للطلبات فوق 500 د.م.) وسياسة الإرجاع لدى كابسي.',
       sections: [
         {
-          heading: 'توصيل مجاني في جميع أنحاء المغرب',
+          heading: 'تكاليف التوصيل في جميع أنحاء المغرب',
           paragraphs: [
-            'يسعدنا تقديم خدمة التوصيل المجاني لجميع الطلبات داخل المغرب، سواء كنت في مدينة كبرى أو منطقة بعيدة، حتى باب منزلك دون أي رسوم إضافية.',
+            'تبلغ رسوم التوصيل 30 د.م. إلى باب منزلك في جميع مدن ومناطق المغرب.',
+            'يصبح التوصيل مجانياً بالكامل إذا وفقط إذا تجاوز مجموع أسعار المنتجات في طلبك 500 د.م. (أكبر تماماً من 500 د.م.).',
+          ],
+          bullets: [
+            'الطلبات التي تساوي أو تقل عن 500 د.م.: رسوم التوصيل 30 د.م.',
+            'الطلبات التي تتجاوز 500 د.م.: توصيل مجاني (0 د.م.)',
           ],
         },
         {
@@ -1329,7 +1371,7 @@ const ar: Dictionary = {
           ],
           bullets: [
             'اختر «الدفع عند الاستلام» عند تأكيد السلة.',
-            'يتواصل معك فريقنا لتأكيد العنوان والشحن المجاني خلال 48 ساعة.',
+            'يتواصل معك فريقنا لتأكيد العنوان والشحن خلال 48 ساعة.',
             'عاين طلبك عند الاستلام ثم ادفع نقداً.',
           ],
         },

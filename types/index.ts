@@ -34,14 +34,17 @@ export interface CartItem {
 export type PaymentMethod = 'cod' | 'bank_transfer';
 
 export interface OrderFormInput {
-  firstName: string;
-  lastName: string;
+  fullName: string;
   phone: string;
+  city: string;
   address: string;
+  comment?: string;
 }
 
 export interface OrderPayload extends OrderFormInput {
   items: CartItem[];
+  subtotal: number;
+  shipping: number;
   total: number;
   paymentMethod: PaymentMethod;
   status: 'new' | 'pending' | 'delivered';

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { isValidLocale, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { getProductById } from '@/lib/contentful';
+import { getProductById } from '@/lib/supabase';
 import ProductDetailClient from '@/components/ProductDetailClient';
 
 export const revalidate = 300;

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { isValidLocale, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { getProducts } from '@/lib/contentful';
+import { getProducts } from '@/lib/supabase';
 import ProductCatalog from '@/components/ProductCatalog';
 
 export const revalidate = 300;

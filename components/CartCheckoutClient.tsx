@@ -12,13 +12,15 @@ import {
   Loader2,
   ShoppingBag,
   Trash2,
+  Truck,
 } from 'lucide-react';
 import { selectCartTotal, useCartStore } from '@/store/cartStore';
-import { submitOrder } from '@/lib/firebase';
+import { submitOrder } from '@/lib/supabase';
+import { MOROCCAN_CITIES } from '@/lib/constants';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 import type { Locale } from '@/lib/i18n/config';
 import type { PaymentMethod } from '@/types';
-import { cn, formatPrice } from '@/lib/utils';
+import { calculateOrderTotal, cn, formatPrice } from '@/lib/utils';
 import CartItemRow from './CartItemRow';
 import BankRibBox from './BankRibBox';
 import Dialog from './Dialog';
@@ -41,15 +43,25 @@ export default function CartCheckoutClient({ locale, dict }: CartCheckoutClientP
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [submittedMethod, setSubmittedMethod] = useState<PaymentMethod>('cod');
-  const [lastName, setLastName] = useState('');
-  const [firstName, setFirstName] = useState('');
+  const [orderNumber, setOrderNumber] = useState<string | null>(null);
+  const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [city, setCity] = useState('');
   const [address, setAddress] = useState('');
+  const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmationOpen, setConfirmationOpen] = useState(false);
 
-  const total = selectCartTotal(items);
+  const rawSubtotal = selectCartTotal(items);
+  const {
+    subtotal,
+    shipping,
+    total,
+    isFreeShipping,
+    remainingForFreeShipping,
+    progressPercent,
+  } = calculateOrderTotal(rawSubtotal);
   const activePayment = paymentMethod === 'cod' ? dict.payment.cod : dict.payment.bankTransfer;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -66,23 +78,28 @@ export default function CartCheckoutClient({ locale, dict }: CartCheckoutClientP
     setError(null);
 
     try {
-      await submitOrder({
-        firstName,
-        lastName,
+      const placed = await submitOrder({
+        fullName,
         phone,
+        city,
         address,
+        comment,
         items,
+        subtotal,
+        shipping,
         total,
         paymentMethod,
         status: 'new',
       });
 
+      setOrderNumber(placed.orderNumber);
       setSubmittedMethod(paymentMethod);
       clearCart();
-      setLastName('');
-      setFirstName('');
+      setFullName('');
       setPhone('');
+      setCity('');
       setAddress('');
+      setComment('');
       setConfirmationOpen(true);
     } catch (err) {
       console.error('[cart] Failed to submit order:', err);
@@ -327,61 +344,75 @@ export default function CartCheckoutClient({ locale, dict }: CartCheckoutClientP
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label
-                      htmlFor="checkout-lastname"
+                      htmlFor="checkout-fullname"
                       className="block text-sm font-semibold text-brand-900"
                     >
-                      {dict.lastName}
+                      {dict.fullName}
                     </label>
                     <input
-                      id="checkout-lastname"
+                      id="checkout-fullname"
                       type="text"
                       required
-                      autoComplete="family-name"
-                      value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
-                      placeholder={dict.lastNamePlaceholder}
+                      autoComplete="name"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder={dict.fullNamePlaceholder}
                       className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-900 focus:outline-none focus:ring-2 focus:ring-brand-900/15"
                     />
                   </div>
 
                   <div>
                     <label
-                      htmlFor="checkout-firstname"
+                      htmlFor="checkout-phone"
                       className="block text-sm font-semibold text-brand-900"
                     >
-                      {dict.firstName}
+                      {dict.phone}
                     </label>
                     <input
-                      id="checkout-firstname"
-                      type="text"
+                      id="checkout-phone"
+                      type="tel"
+                      dir="ltr"
                       required
-                      autoComplete="given-name"
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                      placeholder={dict.firstNamePlaceholder}
-                      className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-900 focus:outline-none focus:ring-2 focus:ring-brand-900/15"
+                      autoComplete="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder={dict.phonePlaceholder}
+                      className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 rtl:text-right focus:border-brand-900 focus:outline-none focus:ring-2 focus:ring-brand-900/15"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label
-                    htmlFor="checkout-phone"
+                    htmlFor="checkout-city"
                     className="block text-sm font-semibold text-brand-900"
                   >
-                    {dict.phone}
+                    {dict.city}
                   </label>
-                  <input
-                    id="checkout-phone"
-                    type="tel"
-                    dir="ltr"
+                  <select
+                    id="checkout-city"
                     required
-                    autoComplete="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder={dict.phonePlaceholder}
-                    className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 rtl:text-right focus:border-brand-900 focus:outline-none focus:ring-2 focus:ring-brand-900/15"
-                  />
+                    autoComplete="address-level2"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className={cn(
+                      'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-brand-900 focus:outline-none focus:ring-2 focus:ring-brand-900/15',
+                      city ? 'text-slate-900' : 'text-slate-400'
+                    )}
+                  >
+                    <option value="" disabled>
+                      {dict.cityPlaceholder}
+                    </option>
+                    {MOROCCAN_CITIES.map((c) => (
+                      <option key={c.value} value={c.value} className="text-slate-900">
+                        {locale === 'ar'
+                          ? c.ar
+                          : c.value === 'Other' && locale === 'en'
+                            ? 'Other city'
+                            : c.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
@@ -394,7 +425,7 @@ export default function CartCheckoutClient({ locale, dict }: CartCheckoutClientP
                   <textarea
                     id="checkout-address"
                     required
-                    rows={3}
+                    rows={2}
                     autoComplete="street-address"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
@@ -402,21 +433,72 @@ export default function CartCheckoutClient({ locale, dict }: CartCheckoutClientP
                     className="mt-1.5 w-full resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-900 focus:outline-none focus:ring-2 focus:ring-brand-900/15"
                   />
                 </div>
+
+                <div>
+                  <label
+                    htmlFor="checkout-comment"
+                    className="block text-sm font-semibold text-brand-900"
+                  >
+                    {dict.comment}
+                  </label>
+                  <textarea
+                    id="checkout-comment"
+                    rows={2}
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    placeholder={dict.commentPlaceholder}
+                    className="mt-1.5 w-full resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-900 focus:outline-none focus:ring-2 focus:ring-brand-900/15"
+                  />
+                </div>
+              </div>
+
+              {/* Free Shipping Progress */}
+              <div
+                className={cn(
+                  'mt-5 rounded-xl p-3.5 text-xs',
+                  isFreeShipping
+                    ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
+                    : 'border border-brand-100 bg-brand-50/70 text-brand-900'
+                )}
+              >
+                <div className="flex items-center gap-2 font-semibold">
+                  <Truck className="h-4 w-4 shrink-0" />
+                  <span>
+                    {isFreeShipping
+                      ? dict.freeShippingUnlocked
+                      : `${dict.freeShippingRemainingPrefix} ${formatPrice(remainingForFreeShipping, locale)} ${dict.freeShippingRemainingSuffix}`}
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/80">
+                  <div
+                    className={cn(
+                      'h-full rounded-full transition-all duration-300',
+                      isFreeShipping ? 'bg-emerald-600' : 'bg-brand-900'
+                    )}
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
               </div>
 
               {/* Totals */}
-              <div className="mt-6 space-y-2 border-t border-slate-200 pt-4 text-sm">
+              <div className="mt-5 space-y-2 border-t border-slate-200 pt-4 text-sm">
                 <div className="flex justify-between text-slate-600">
                   <span>{dict.payment.selectedLabel}</span>
                   <span className="font-semibold text-brand-900">{activePayment.title}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>{dict.subtotal}</span>
-                  <span>{formatPrice(total, locale)}</span>
+                  <span>{formatPrice(subtotal, locale)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>{dict.shipping}</span>
-                  <span className="font-semibold text-emerald-600">{dict.shippingFree}</span>
+                  {isFreeShipping ? (
+                    <span className="font-semibold text-emerald-600">{dict.shippingFree}</span>
+                  ) : (
+                    <span className="font-semibold text-brand-900">
+                      {formatPrice(shipping, locale)}
+                    </span>
+                  )}
                 </div>
                 <div className="flex justify-between border-t border-slate-100 pt-2 text-lg font-bold text-brand-900">
                   <span>{dict.total}</span>
@@ -470,6 +552,11 @@ export default function CartCheckoutClient({ locale, dict }: CartCheckoutClientP
           </button>
         }
       >
+        {orderNumber && (
+          <p className="mb-3 inline-flex items-center rounded-full bg-brand-50 px-3.5 py-1 font-mono text-sm font-bold text-brand-900">
+            #{orderNumber}
+          </p>
+        )}
         <p>{dict.modalMessage}</p>
         {submittedMethod === 'bank_transfer' && (
           <div className="mt-4 space-y-3">
@@ -481,7 +568,11 @@ export default function CartCheckoutClient({ locale, dict }: CartCheckoutClientP
               copyLabel={dict.payment.bankTransfer.copyRib}
               copiedLabel={dict.payment.bankTransfer.copiedRib}
               sendReceiptLabel={dict.payment.bankTransfer.sendReceiptWhatsapp}
-              whatsappMessage={dict.payment.bankTransfer.whatsappPrefill}
+              whatsappMessage={
+                orderNumber
+                  ? `${dict.payment.bankTransfer.whatsappPrefill} (#${orderNumber})`
+                  : dict.payment.bankTransfer.whatsappPrefill
+              }
             />
           </div>
         )}

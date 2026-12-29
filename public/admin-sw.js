@@ -28,14 +28,27 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: '/admin-icon-192.png',
-      badge: '/admin-icon-192.png',
-      tag: payload.tag,
-      renotify: true,
-      data: { url: payload.url || '/admin/orders' },
-    })
+    Promise.all([
+      self.registration.showNotification(payload.title, {
+        body: payload.body,
+        icon: '/admin-icon-192.png',
+        badge: '/admin-icon-192.png',
+        tag: payload.tag,
+        renotify: true,
+        vibrate: [120, 60, 120, 60, 220],
+        data: { url: payload.url || '/admin/orders' },
+      }),
+      self.clients
+        .matchAll({ type: 'window', includeUncontrolled: true })
+        .then((clientList) => {
+          for (const client of clientList) {
+            if (client.url.includes('/admin')) {
+              client.postMessage({ type: 'PLAY_ORDER_SOUND', tag: payload.tag });
+            }
+          }
+        })
+        .catch(() => {}),
+    ])
   );
 });
 

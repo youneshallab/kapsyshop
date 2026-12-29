@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { playCashRegisterSound, unlockOrderSound } from '@/lib/sound';
 import { cn, formatPrice } from '@/lib/utils';
 import KapsyLogo from '@/components/KapsyLogo';
 
@@ -44,11 +45,33 @@ export default function AdminShell({ adminEmail, children }: AdminShellProps) {
   const [liveAlert, setLiveAlert] = useState<RealtimeOrderAlert | null>(null);
   const [signingOut, setSigningOut] = useState(false);
 
+  // Unlock audio on first interaction so order chimes play reliably
+  useEffect(() => {
+    const handleUnlock = () => unlockOrderSound();
+    window.addEventListener('pointerdown', handleUnlock, { once: true, passive: true });
+    window.addEventListener('keydown', handleUnlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleUnlock);
+      window.removeEventListener('keydown', handleUnlock);
+    };
+  }, []);
+
   // Register PWA Service Worker for push notifications & installability
   useEffect(() => {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(() => {});
-    }
+    if (!('serviceWorker' in navigator)) return;
+
+    navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(() => {});
+
+    const handleSwMessage = (event: MessageEvent) => {
+      if (event.data && event.data.type === 'PLAY_ORDER_SOUND') {
+        void playCashRegisterSound();
+      }
+    };
+
+    navigator.serviceWorker.addEventListener('message', handleSwMessage);
+    return () => {
+      navigator.serviceWorker.removeEventListener('message', handleSwMessage);
+    };
   }, []);
 
   // Live Supabase Realtime listener for instant new-order alerts while /admin is open
@@ -62,6 +85,7 @@ export default function AdminShell({ adminEmail, children }: AdminShellProps) {
         (payload) => {
           const row = payload.new as Partial<RealtimeOrderAlert>;
           if (row.order_number) {
+            void playCashRegisterSound();
             setLiveAlert({
               order_number: row.order_number,
               full_name: row.full_name || 'Client',

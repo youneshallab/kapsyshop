@@ -5,13 +5,22 @@ import {
   Bell,
   BellOff,
   CheckCircle2,
+  Download,
   Loader2,
   Send,
   ShieldCheck,
   Smartphone,
   Trash2,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import {
+  KACHING_SOUND_URL,
+  isOrderSoundEnabled,
+  playCashRegisterSound,
+  setOrderSoundEnabled,
+} from '@/lib/sound';
 
 export interface PushDeviceRow {
   id: string;
@@ -58,9 +67,12 @@ export default function PushSettingsClient({
   const [subscribedEndpoint, setSubscribedEndpoint] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
+    setSoundEnabled(isOrderSoundEnabled());
+
     const isSupported =
       typeof window !== 'undefined' &&
       'serviceWorker' in navigator &&
@@ -192,6 +204,19 @@ export default function PushSettingsClient({
     } finally {
       setTesting(false);
     }
+  };
+
+  const handleToggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    setOrderSoundEnabled(next);
+    if (next) {
+      void playCashRegisterSound({ force: true });
+    }
+  };
+
+  const handlePreviewSound = () => {
+    void playCashRegisterSound({ force: true });
   };
 
   const handleRemoveDevice = async (device: PushDeviceRow) => {
@@ -331,6 +356,82 @@ export default function PushSettingsClient({
             </ul>
           </div>
         )}
+      </section>
+
+      {/* Shopify-style "Ka-Ching" Sound Settings */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+              {soundEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+            </span>
+            <div>
+              <h2 className="text-lg font-bold text-brand-900">
+                Son « Ka-Ching » (style Shopify)
+              </h2>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                Joue un son de caisse enregistreuse à chaque nouvelle commande dans Kapsy Admin.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handlePreviewSound}
+              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+            >
+              <Volume2 className="h-3.5 w-3.5" />
+              <span>Écouter « Ka-Ching »</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              className={
+                soundEnabled
+                  ? 'inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50'
+                  : 'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100'
+              }
+            >
+              {soundEnabled ? (
+                <>
+                  <VolumeX className="h-3.5 w-3.5" />
+                  <span>Couper le son</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="h-3.5 w-3.5" />
+                  <span>Réactiver</span>
+                </>
+              )}
+            </button>
+            <a
+              href={KACHING_SOUND_URL}
+              download="kapsy-kaching.wav"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Télécharger (.wav)</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-4 space-y-1.5 rounded-xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600">
+          <p>
+            <strong>Dans l&apos;app / onglet ouvert :</strong> le son « Ka-Ching » se déclenche
+            automatiquement dès qu&apos;une commande arrive.
+          </p>
+          <p>
+            <strong>Écran verrouillé (Samsung / Android) :</strong> télécharge{' '}
+            <code>kapsy-kaching.wav</code> ci-dessus puis choisis-le dans{' '}
+            <em>Paramètres → Applications → Chrome (ou Kapsy Admin) → Notifications → Son</em>.
+          </p>
+          <p>
+            <strong>Écran verrouillé (iPhone / iOS) :</strong> Apple impose la sonnerie système pour
+            les Web Apps (PWA) quand le téléphone est verrouillé ; le « Ka-Ching » joue dès que
+            Kapsy Admin est ouvert.
+          </p>
+        </div>
       </section>
 
       {/* Install PWA Guide: iPhone & Samsung */}

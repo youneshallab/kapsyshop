@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
@@ -52,16 +53,29 @@ export function createSupabaseServiceClient() {
   });
 }
 
-export async function getAuthenticatedAdmin() {
+/**
+ * Per-request deduplicated session check so layout.tsx + page.tsx
+ * share a single Supabase Auth round-trip instead of calling getUser() twice.
+ */
+export const getAuthenticatedUser = cache(async () => {
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
     error,
   } = await supabase.auth.getUser();
 
-  if (error || !user || !isAllowedAdminEmail(user.email)) {
+  if (error || !user) {
     return null;
   }
 
   return { supabase, user };
-}
+});
+
+export const getAuthenticatedAdmin = cache(async () => {
+  const session = await getAuthenticatedUser();
+  if (!session || !isAllowedAdminEmail(session.user.email)) {
+    return null;
+  }
+
+  return session;
+});

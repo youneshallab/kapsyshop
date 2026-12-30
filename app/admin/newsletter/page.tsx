@@ -1,10 +1,12 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { getAuthenticatedAdmin } from '@/lib/supabase/server';
 import NewsletterManager, { type SubscriberRow } from '@/components/admin/NewsletterManager';
+import { NewsletterSkeleton } from '@/components/admin/AdminSkeletons';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminNewsletterPage() {
+async function NewsletterData() {
   const auth = await getAuthenticatedAdmin();
   if (!auth) redirect('/admin/login');
 
@@ -14,4 +16,12 @@ export default async function AdminNewsletterPage() {
     .order('created_at', { ascending: false });
 
   return <NewsletterManager initialSubscribers={(data ?? []) as SubscriberRow[]} />;
+}
+
+export default function AdminNewsletterPage() {
+  return (
+    <Suspense fallback={<NewsletterSkeleton />}>
+      <NewsletterData />
+    </Suspense>
+  );
 }

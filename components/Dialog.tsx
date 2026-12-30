@@ -56,28 +56,28 @@ export default function Dialog({
       />
       <div
         className={cn(
-          'relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-slate-200 animate-fade-in',
+          'relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-slate-200 animate-fade-in dark:bg-slate-900 dark:ring-slate-800',
           className
         )}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-2.5">
             {titleIcon}
-            <h2 id="dialog-title" className="text-xl font-bold text-brand-900">
+            <h2 id="dialog-title" className="text-xl font-bold text-brand-900 dark:text-white">
               {title}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-900 focus-ring"
+            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-900 dark:hover:bg-slate-800 dark:hover:text-white focus-ring"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-4 text-slate-600 leading-relaxed">{children}</div>
+        <div className="mt-4 leading-relaxed text-slate-600 dark:text-slate-300">{children}</div>
 
         {footer && <div className="mt-6 flex justify-end gap-3">{footer}</div>}
       </div>

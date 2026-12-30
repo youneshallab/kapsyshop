@@ -44,7 +44,7 @@
   body {
     overflow-x: clip;
     font-family: var(--font-sora), system-ui, sans-serif;
-    @apply bg-white text-slate-900 antialiased selection:bg-brand-900 selection:text-white;
+    @apply bg-white text-slate-900 antialiased transition-colors duration-200 selection:bg-brand-900 selection:text-white dark:bg-slate-950 dark:text-slate-100 dark:selection:bg-sky-500 dark:selection:text-slate-950;
   }
 
   [dir='rtl'] body {
@@ -65,6 +65,6 @@
 
 @layer utilities {
   .focus-ring {
-    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2;
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2 dark:focus-visible:ring-sky-400 dark:focus-visible:ring-offset-slate-950;
   }
 }

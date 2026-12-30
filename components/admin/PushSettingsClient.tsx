@@ -231,24 +231,26 @@ export default function PushSettingsClient({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-brand-900 sm:text-3xl">
+        <h1 className="text-2xl font-bold text-brand-900 dark:text-white sm:text-3xl">
           Notifications & App Mobile
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Configure les notifications de commandes sur ton iPhone et ton Samsung.
         </p>
       </div>
 
       {/* Push Activation Card */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-900">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-900 dark:bg-brand-950 dark:text-sky-300">
               <Bell className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="text-lg font-bold text-brand-900">Notifications Push sur cet appareil</h2>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+              <h2 className="text-lg font-bold text-brand-900 dark:text-white">
+                Notifications Push sur cet appareil
+              </h2>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 Reçois une alerte instantanée sur l&apos;écran verrouillé dès qu&apos;un client passe
                 commande.
               </p>
@@ -359,17 +361,17 @@ export default function PushSettingsClient({
       </section>
 
       {/* Shopify-style "Ka-Ching" Sound Settings */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
               {soundEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
             </span>
             <div>
-              <h2 className="text-lg font-bold text-brand-900">
+              <h2 className="text-lg font-bold text-brand-900 dark:text-white">
                 Son « Ka-Ching » (style Shopify)
               </h2>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 Joue un son de caisse enregistreuse à chaque nouvelle commande dans Kapsy Admin.
               </p>
             </div>
@@ -416,7 +418,7 @@ export default function PushSettingsClient({
           </div>
         </div>
 
-        <div className="mt-4 space-y-1.5 rounded-xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600">
+        <div className="mt-4 space-y-1.5 rounded-xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600 dark:bg-slate-950 dark:text-slate-400">
           <p>
             <strong>Dans l&apos;app / onglet ouvert :</strong> le son « Ka-Ching » se déclenche
             automatiquement dès qu&apos;une commande arrive.
@@ -436,11 +438,13 @@ export default function PushSettingsClient({
 
       {/* Install PWA Guide: iPhone & Samsung */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-base font-bold text-brand-900">Installer sur iPhone (iOS)</h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-xs leading-relaxed text-slate-600">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-base font-bold text-brand-900 dark:text-white">
+            Installer sur iPhone (iOS)
+          </h2>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
             <li>
-              Ouvre <strong>tonsite.com/admin</strong> dans <strong>Safari</strong>.
+              Ouvre <strong>kapsy.ma/admin</strong> dans <strong>Safari</strong>.
             </li>
             <li>
               Appuie sur le bouton <strong>Partager</strong> (carré avec flèche vers le haut).
@@ -455,11 +459,13 @@ export default function PushSettingsClient({
           </ol>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-base font-bold text-brand-900">Installer sur Samsung (Android)</h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-xs leading-relaxed text-slate-600">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-base font-bold text-brand-900 dark:text-white">
+            Installer sur Samsung (Android)
+          </h2>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
             <li>
-              Ouvre <strong>tonsite.com/admin</strong> dans <strong>Chrome</strong> (ou Samsung
+              Ouvre <strong>kapsy.ma/admin</strong> dans <strong>Chrome</strong> (ou Samsung
               Internet).
             </li>
             <li>
@@ -477,8 +483,8 @@ export default function PushSettingsClient({
       </div>
 
       {/* Authorized Admins */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex items-center gap-2 text-brand-900">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2 text-brand-900 dark:text-white">
           <ShieldCheck className="h-5 w-5" />
           <h2 className="text-base font-bold">Administrateurs autorisés</h2>
         </div>
@@ -486,7 +492,7 @@ export default function PushSettingsClient({
           {adminEmails.map((email) => (
             <li
               key={email}
-              className="rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1 text-xs font-semibold text-brand-900"
+              className="rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1 text-xs font-semibold text-brand-900 dark:border-brand-800 dark:bg-brand-950 dark:text-sky-200"
             >
               {email}
             </li>

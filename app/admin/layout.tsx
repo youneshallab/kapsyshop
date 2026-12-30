@@ -37,6 +37,8 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('kapsy-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`;
+
 export default async function AdminRootLayout({
   children,
 }: {
@@ -45,8 +47,13 @@ export default async function AdminRootLayout({
   const auth = await getAuthenticatedAdmin();
 
   return (
-    <html lang="fr" className={sora.variable}>
-      <body className={`min-h-screen bg-slate-50 text-slate-900 ${sora.className}`}>
+    <html lang="fr" suppressHydrationWarning className={sora.variable}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body
+        className={`min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 ${sora.className}`}
+      >
         {auth ? (
           <AdminShell adminEmail={auth.user.email ?? ''}>{children}</AdminShell>
         ) : (

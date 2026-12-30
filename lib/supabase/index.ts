@@ -1,7 +1,14 @@
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { OrderPayload, Product, ProductImage } from '@/types';
+import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import type {
+  FilterGroup,
+  FilterOption,
+  OrderPayload,
+  Product,
+  ProductImage,
+} from '@/types';
 
 interface ProductImageRow {
   url: string;
@@ -9,6 +16,10 @@ interface ProductImageRow {
   width: number | null;
   height: number | null;
   sort_order: number;
+}
+
+interface ProductFilterRow {
+  option_id: string;
 }
 
 interface ProductRow {
@@ -27,11 +38,36 @@ interface ProductRow {
   stock: number;
   is_active: boolean;
   product_images: ProductImageRow[] | null;
+  product_filter_options?: ProductFilterRow[] | null;
+}
+
+interface FilterOptionRow {
+  id: string;
+  group_id: string;
+  slug: string;
+  label_fr: string;
+  label_en: string;
+  label_ar: string;
+  color_hex: string | null;
+  sort_order: number;
+}
+
+interface FilterGroupRow {
+  id: string;
+  slug: string;
+  name_fr: string;
+  name_en: string;
+  name_ar: string;
+  display_type: 'pills' | 'color';
+  sort_order: number;
+  is_active: boolean;
+  filter_options: FilterOptionRow[] | null;
 }
 
 export interface PlacedOrderResult {
   orderId: string;
   orderNumber: string;
+  trackingCode: string;
   subtotal: number;
   shipping: number;
   total: number;
@@ -70,6 +106,8 @@ function mapRowToProduct(row: ProductRow): Product {
       height: img.height ?? undefined,
     }));
 
+  const filterOptionIds = (row.product_filter_options ?? []).map((f) => f.option_id);
+
   return {
     id: String(row.id),
     name: row.name,
@@ -78,6 +116,7 @@ function mapRowToProduct(row: ProductRow): Product {
     materials: row.materials ?? undefined,
     size: row.size ?? undefined,
     price: Number(row.price) || 0,
+    stock: Number(row.stock ?? 0),
     primaryColor: {
       name: row.primary_color_name || '',
       hex: row.primary_color_hex || '#1E3A8A',
@@ -87,6 +126,7 @@ function mapRowToProduct(row: ProductRow): Product {
       hex: row.secondary_color_hex || '#000000',
     },
     images: sortedImages,
+    filterOptionIds,
   };
 }
 
@@ -102,7 +142,8 @@ const fetchProductsCached = unstable_cache(
         id, slug, name, category, description, materials, size, price,
         primary_color_name, primary_color_hex, secondary_color_name, secondary_color_hex,
         stock, is_active,
-        product_images ( url, alt, width, height, sort_order )
+        product_images ( url, alt, width, height, sort_order ),
+        product_filter_options ( option_id )
       `
       )
       .eq('is_active', true)
@@ -120,8 +161,64 @@ const fetchProductsCached = unstable_cache(
   { revalidate: 120, tags: ['supabase-products'] }
 );
 
+const fetchFilterGroupsCached = unstable_cache(
+  async (): Promise<FilterGroup[]> => {
+    const client = getSupabaseClient();
+    if (!client) return [];
+
+    const { data, error } = await client
+      .from('filter_groups')
+      .select(
+        `
+        id, slug, name_fr, name_en, name_ar, display_type, sort_order, is_active,
+        filter_options ( id, group_id, slug, label_fr, label_en, label_ar, color_hex, sort_order )
+      `
+      )
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true });
+
+    if (error) {
+      console.error('[supabase] Failed to fetch filter groups:', error.message);
+      return [];
+    }
+
+    return ((data ?? []) as unknown as FilterGroupRow[]).map((g) => {
+      const options: FilterOption[] = [...(g.filter_options ?? [])]
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map((o) => ({
+          id: o.id,
+          groupId: o.group_id,
+          slug: o.slug,
+          labelFr: o.label_fr,
+          labelEn: o.label_en || o.label_fr,
+          labelAr: o.label_ar || o.label_fr,
+          colorHex: o.color_hex,
+          sortOrder: o.sort_order,
+        }));
+
+      return {
+        id: g.id,
+        slug: g.slug,
+        nameFr: g.name_fr,
+        nameEn: g.name_en || g.name_fr,
+        nameAr: g.name_ar || g.name_fr,
+        displayType: g.display_type,
+        sortOrder: g.sort_order,
+        isActive: g.is_active,
+        options,
+      };
+    });
+  },
+  ['supabase-filter-groups'],
+  { revalidate: 120, tags: ['supabase-products'] }
+);
+
 export const getProducts = cache(async (): Promise<Product[]> => {
   return fetchProductsCached();
+});
+
+export const getFilterGroups = cache(async (): Promise<FilterGroup[]> => {
+  return fetchFilterGroupsCached();
 });
 
 export const getProductById = cache(async (id: string): Promise<Product | null> => {
@@ -142,7 +239,8 @@ export const getProductById = cache(async (id: string): Promise<Product | null> 
       id, slug, name, category, description, materials, size, price,
       primary_color_name, primary_color_hex, secondary_color_name, secondary_color_hex,
       stock, is_active,
-      product_images ( url, alt, width, height, sort_order )
+      product_images ( url, alt, width, height, sort_order ),
+      product_filter_options ( option_id )
     `
     )
     .eq('is_active', true);
@@ -160,7 +258,10 @@ export const getProductById = cache(async (id: string): Promise<Product | null> 
 });
 
 export async function submitOrder(payload: OrderPayload): Promise<PlacedOrderResult> {
-  const client = getSupabaseClient();
+  // Use the browser SSR client in client context so a logged-in customer's auth.uid()
+  // is automatically sent to place_order() and links the order to their account.
+  const client =
+    typeof window !== 'undefined' ? createSupabaseBrowserClient() : getSupabaseClient();
   if (!client) {
     throw new Error('Supabase configuration is missing.');
   }
@@ -187,6 +288,7 @@ export async function submitOrder(payload: OrderPayload): Promise<PlacedOrderRes
   const result = data as {
     order_id: string;
     order_number: string;
+    tracking_code: string;
     subtotal: number;
     shipping: number;
     total: number;
@@ -210,6 +312,7 @@ export async function submitOrder(payload: OrderPayload): Promise<PlacedOrderRes
   return {
     orderId: result.order_id,
     orderNumber: result.order_number,
+    trackingCode: result.tracking_code,
     subtotal: Number(result.subtotal),
     shipping: Number(result.shipping),
     total: Number(result.total),

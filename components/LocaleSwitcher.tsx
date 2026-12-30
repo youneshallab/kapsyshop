@@ -102,7 +102,7 @@ export default function LocaleSwitcher({
         'inline-flex items-center gap-0.5 rounded-full p-1',
         variant === 'dark'
           ? 'bg-white/15 ring-1 ring-white/25'
-          : 'bg-slate-100 ring-1 ring-slate-200'
+          : 'bg-slate-100 ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700'
       )}
     >
       {locales.map((loc) => {
@@ -120,7 +120,7 @@ export default function LocaleSwitcher({
               active
                 ? variant === 'dark'
                   ? 'bg-white shadow-sm'
-                  : 'bg-white shadow-sm ring-1 ring-brand-900/25'
+                  : 'bg-white shadow-sm ring-1 ring-brand-900/25 dark:bg-slate-700 dark:ring-sky-400/40'
                 : 'opacity-65 hover:opacity-100'
             )}
           >

@@ -1,10 +1,12 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { ADMIN_EMAILS, getAuthenticatedAdmin } from '@/lib/supabase/server';
 import PushSettingsClient, { type PushDeviceRow } from '@/components/admin/PushSettingsClient';
+import { SettingsSkeleton } from '@/components/admin/AdminSkeletons';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminSettingsPage() {
+async function SettingsData() {
   const auth = await getAuthenticatedAdmin();
   if (!auth) redirect('/admin/login');
 
@@ -23,5 +25,13 @@ export default async function AdminSettingsPage() {
       vapidPublicKey={vapidPublicKey}
       hasServiceRoleKey={hasServiceRoleKey}
     />
+  );
+}
+
+export default function AdminSettingsPage() {
+  return (
+    <Suspense fallback={<SettingsSkeleton />}>
+      <SettingsData />
+    </Suspense>
   );
 }

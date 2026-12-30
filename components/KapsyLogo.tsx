@@ -63,10 +63,12 @@ export default function KapsyLogo({
           >
             <path
               d={letter.d}
-              fill={isDark ? '#FFFFFF' : '#1E3A8A'}
               fillRule="evenodd"
               style={{ transitionDelay: `${idx * 42}ms` }}
-              className="kapsy-svg-letter"
+              className={cn(
+                'kapsy-svg-letter',
+                isDark ? 'fill-white' : 'fill-[#1E3A8A] dark:fill-white'
+              )}
             />
           </g>
         ))}

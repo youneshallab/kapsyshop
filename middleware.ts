@@ -51,9 +51,12 @@ async function handleAdminRoute(request: NextRequest) {
     },
   });
 
+  // Use getSession() in middleware for instant client-side navigation (0ms when token is valid);
+  // every admin page and API route still verifies with supabase.auth.getUser() + Postgres RLS.
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user ?? null;
 
   const { pathname } = request.nextUrl;
   const isLoginPage = pathname === '/admin/login';

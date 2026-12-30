@@ -22,12 +22,15 @@ export interface Dictionary {
   nav: {
     home: string;
     shop: string;
+    track: string;
+    account: string;
     about: string;
     contact: string;
     cartLabel: string;
     openMenu: string;
     closeMenu: string;
     switchLanguage: string;
+    toggleDarkMode: string;
   };
   home: {
     badge: string;
@@ -57,6 +60,16 @@ export interface Dictionary {
     heroTitle: string;
     heroDesc: string;
     collectionTitle: string;
+    searchPlaceholder: string;
+    filtersButton: string;
+    filtersTitle: string;
+    clearFilters: string;
+    priceRange: string;
+    allPrices: string;
+    under200: string;
+    between200And400: string;
+    over400: string;
+    outOfStock: string;
     filterAll: string;
     filterBracelet: string;
     filterWallet: string;
@@ -80,6 +93,12 @@ export interface Dictionary {
     size: string;
     quantity: string;
     addToCart: string;
+    outOfStock: string;
+    inStock: string;
+    zoomPhoto: string;
+    closeLightbox: string;
+    relatedTitle: string;
+    relatedSubtitle: string;
     notFoundTitle: string;
     notFoundDesc: string;
     backToShop: string;
@@ -126,6 +145,12 @@ export interface Dictionary {
     modalMessage: string;
     modalBankTransferNote: string;
     modalClose: string;
+    trackingCodeLabel: string;
+    copyTrackingCode: string;
+    copiedTrackingCode: string;
+    trackOrderCta: string;
+    guestTrackingHint: string;
+    loggedInPrefillBadge: string;
     payment: {
       sectionTitle: string;
       sectionSubtitle: string;
@@ -176,6 +201,75 @@ export interface Dictionary {
       sections: InfoSection[];
     }
   >;
+  track: {
+    title: string;
+    subtitle: string;
+    inputLabel: string;
+    inputPlaceholder: string;
+    submit: string;
+    searching: string;
+    notFound: string;
+    privacyNotice: string;
+    orderNumber: string;
+    trackingCode: string;
+    placedOn: string;
+    shippedOn: string;
+    deliveredOn: string;
+    paymentMethod: string;
+    cod: string;
+    bankTransfer: string;
+    itemsTitle: string;
+    subtotal: string;
+    shipping: string;
+    shippingFree: string;
+    total: string;
+    carrierButton: string;
+    carrierPending: string;
+    signInPrompt: string;
+    signInLink: string;
+    statuses: {
+      new: string;
+      confirmed: string;
+      shipped: string;
+      delivered: string;
+      cancelled: string;
+    };
+  };
+  account: {
+    title: string;
+    subtitle: string;
+    signInTab: string;
+    registerTab: string;
+    emailLabel: string;
+    passwordLabel: string;
+    fullNameLabel: string;
+    signInButton: string;
+    registerButton: string;
+    signingIn: string;
+    registering: string;
+    checkEmailNotice: string;
+    passwordTooShort: string;
+    trackWithoutAccount: string;
+    trackWithoutAccountCta: string;
+    ordersTab: string;
+    profileTab: string;
+    signOut: string;
+    noOrdersTitle: string;
+    noOrdersDesc: string;
+    browseShop: string;
+    claimTitle: string;
+    claimPlaceholder: string;
+    claimButton: string;
+    claimSuccess: string;
+    profileTitle: string;
+    profileSubtitle: string;
+    saveProfile: string;
+    profileSaved: string;
+    deliveryAddress: string;
+    carrierButton: string;
+    copyCode: string;
+    copiedCode: string;
+  };
   notFound: {
     title: string;
     description: string;
@@ -198,12 +292,15 @@ const fr: Dictionary = {
   nav: {
     home: 'Accueil',
     shop: 'Boutique',
+    track: 'Suivi',
+    account: 'Mon compte',
     about: 'À propos',
     contact: 'Contact',
     cartLabel: 'Ouvrir le panier',
     openMenu: 'Ouvrir le menu',
     closeMenu: 'Fermer le menu',
     switchLanguage: 'Changer de langue',
+    toggleDarkMode: 'Changer de thème',
   },
   home: {
     badge: 'Maroquinerie Artisanale · Maroc',
@@ -237,6 +334,16 @@ const fr: Dictionary = {
     heroDesc:
       'Des bracelets et portefeuilles en cuir de haute qualité, faits à la main par des artisans passionnés. Des pièces uniques, durables et élégantes, conçues pour traverser le temps.',
     collectionTitle: 'Parcourez la collection',
+    searchPlaceholder: 'Rechercher un produit, une couleur, un matériau...',
+    filtersButton: 'Filtres',
+    filtersTitle: 'Filtrer par',
+    clearFilters: 'Tout réinitialiser',
+    priceRange: 'Budget',
+    allPrices: 'Tous les prix',
+    under200: 'Moins de 200 dhs',
+    between200And400: '200 – 400 dhs',
+    over400: 'Plus de 400 dhs',
+    outOfStock: 'Rupture',
     filterAll: 'Tout',
     filterBracelet: 'Bracelets',
     filterWallet: 'Portefeuilles',
@@ -260,6 +367,12 @@ const fr: Dictionary = {
     size: 'Taille',
     quantity: 'Quantité',
     addToCart: 'Ajouter au panier',
+    outOfStock: 'Temporairement en rupture',
+    inStock: 'En stock',
+    zoomPhoto: 'Agrandir la photo',
+    closeLightbox: 'Fermer',
+    relatedTitle: 'Vous aimerez aussi',
+    relatedSubtitle: 'Autres créations artisanales de notre collection.',
     notFoundTitle: 'Produit introuvable',
     notFoundDesc: "Ce produit n'existe pas ou n'est plus disponible dans notre catalogue.",
     backToShop: 'Retour à la boutique',
@@ -308,6 +421,13 @@ const fr: Dictionary = {
     modalBankTransferNote:
       'Pour finaliser votre commande par virement, veuillez effectuer le virement sur notre RIB ci-dessous puis nous envoyer le reçu sur WhatsApp.',
     modalClose: 'Retour à la boutique',
+    trackingCodeLabel: 'Code de suivi unique',
+    copyTrackingCode: 'Copier le code',
+    copiedTrackingCode: 'Code copié !',
+    trackOrderCta: 'Suivre ma commande',
+    guestTrackingHint:
+      'Conservez ce code unique pour suivre votre commande à tout moment, même sans compte.',
+    loggedInPrefillBadge: 'Coordonnées pré-remplies depuis votre compte',
     payment: {
       sectionTitle: 'Mode de paiement & Procédure',
       sectionSubtitle: 'Choisissez le mode de règlement qui vous convient.',
@@ -583,6 +703,79 @@ const fr: Dictionary = {
       ],
     },
   },
+  track: {
+    title: 'Suivre votre commande',
+    subtitle:
+      'Entrez votre code de suivi unique (ex. KPS-7X9M-2Q4A) pour connaître l’état de votre commande en temps réel.',
+    inputLabel: 'Code de suivi',
+    inputPlaceholder: 'Ex. KPS-7X9M-2Q4A',
+    submit: 'Suivre',
+    searching: 'Recherche...',
+    notFound: 'Aucune commande trouvée avec ce code. Vérifiez le code exact reçu lors de votre commande.',
+    privacyNotice:
+      'Protection de la vie privée : aucune donnée personnelle (nom, téléphone, adresse) n’est affichée sans connexion.',
+    orderNumber: 'Commande',
+    trackingCode: 'Code de suivi',
+    placedOn: 'Passée le',
+    shippedOn: 'Expédiée le',
+    deliveredOn: 'Livrée le',
+    paymentMethod: 'Paiement',
+    cod: 'Paiement à la livraison',
+    bankTransfer: 'Virement bancaire',
+    itemsTitle: 'Articles de la commande',
+    subtotal: 'Sous-total',
+    shipping: 'Livraison',
+    shippingFree: 'Gratuite',
+    total: 'Total',
+    carrierButton: 'Suivre mon colis chez le transporteur',
+    carrierPending: 'Le lien de suivi du transporteur apparaîtra ici dès l’expédition de votre colis.',
+    signInPrompt: 'Vous avez un compte Kapsy ?',
+    signInLink: 'Connectez-vous pour voir toutes vos commandes',
+    statuses: {
+      new: 'Reçue',
+      confirmed: 'Confirmée',
+      shipped: 'Expédiée',
+      delivered: 'Livrée',
+      cancelled: 'Annulée',
+    },
+  },
+  account: {
+    title: 'Mon compte Kapsy',
+    subtitle: 'Connectez-vous ou créez un compte pour retrouver l’historique de vos commandes et suivre vos livraisons.',
+    signInTab: 'Connexion',
+    registerTab: 'Créer un compte',
+    emailLabel: 'Adresse e-mail',
+    passwordLabel: 'Mot de passe',
+    fullNameLabel: 'Nom complet',
+    signInButton: 'Se connecter',
+    registerButton: 'Créer mon compte',
+    signingIn: 'Connexion...',
+    registering: 'Création...',
+    checkEmailNotice:
+      'Compte créé ! Vérifiez votre boîte e-mail pour confirmer votre adresse, puis connectez-vous.',
+    passwordTooShort: 'Le mot de passe doit contenir au moins 6 caractères.',
+    trackWithoutAccount: 'Vous avez commandé sans compte ?',
+    trackWithoutAccountCta: 'Suivre avec un code unique',
+    ordersTab: 'Mes commandes',
+    profileTab: 'Mes coordonnées',
+    signOut: 'Déconnexion',
+    noOrdersTitle: 'Aucune commande enregistrée',
+    noOrdersDesc:
+      'Vos prochaines commandes apparaîtront ici automatiquement, ou associez une ancienne commande avec son code de suivi.',
+    browseShop: 'Découvrir la boutique',
+    claimTitle: 'Associer une commande passée sans compte',
+    claimPlaceholder: 'Code de suivi (ex. KPS-7X9M-2Q4A)',
+    claimButton: 'Associer',
+    claimSuccess: 'Commande associée à votre compte !',
+    profileTitle: 'Coordonnées de livraison enregistrées',
+    profileSubtitle: 'Ces informations pré-remplissent automatiquement votre panier lors de vos prochaines commandes.',
+    saveProfile: 'Enregistrer',
+    profileSaved: 'Coordonnées enregistrées !',
+    deliveryAddress: 'Livraison',
+    carrierButton: 'Suivre chez le transporteur',
+    copyCode: 'Copier le code',
+    copiedCode: 'Copié !',
+  },
   notFound: {
     title: 'Page introuvable',
     description: "Désolé, la page que vous recherchez n'existe pas ou a été déplacée.",
@@ -605,12 +798,15 @@ const en: Dictionary = {
   nav: {
     home: 'Home',
     shop: 'Shop',
+    track: 'Track Order',
+    account: 'Account',
     about: 'About',
     contact: 'Contact',
     cartLabel: 'Open cart',
     openMenu: 'Open navigation menu',
     closeMenu: 'Close navigation menu',
     switchLanguage: 'Switch language',
+    toggleDarkMode: 'Toggle dark mode',
   },
   home: {
     badge: 'Handcrafted Leather · Morocco',
@@ -644,6 +840,16 @@ const en: Dictionary = {
     heroDesc:
       'High-quality leather bracelets and wallets handcrafted by passionate artisans. Unique, durable, and timeless pieces designed to age with character.',
     collectionTitle: 'Browse the Collection',
+    searchPlaceholder: 'Search products, colors, materials...',
+    filtersButton: 'Filters',
+    filtersTitle: 'Filter by',
+    clearFilters: 'Clear all',
+    priceRange: 'Price range',
+    allPrices: 'All prices',
+    under200: 'Under 200 dhs',
+    between200And400: '200 – 400 dhs',
+    over400: 'Over 400 dhs',
+    outOfStock: 'Sold out',
     filterAll: 'All',
     filterBracelet: 'Bracelets',
     filterWallet: 'Wallets',
@@ -667,6 +873,12 @@ const en: Dictionary = {
     size: 'Size',
     quantity: 'Quantity',
     addToCart: 'Add to Cart',
+    outOfStock: 'Temporarily out of stock',
+    inStock: 'In stock',
+    zoomPhoto: 'Zoom photo',
+    closeLightbox: 'Close',
+    relatedTitle: 'You may also like',
+    relatedSubtitle: 'More handcrafted pieces from our collection.',
     notFoundTitle: 'Product not found',
     notFoundDesc: 'This item does not exist or is no longer available in our catalog.',
     backToShop: 'Back to Shop',
@@ -715,6 +927,13 @@ const en: Dictionary = {
     modalBankTransferNote:
       'To finalize your bank transfer order, please transfer the order total to the RIB below and send us your receipt on WhatsApp.',
     modalClose: 'Back to Shop',
+    trackingCodeLabel: 'Unique Tracking Code',
+    copyTrackingCode: 'Copy code',
+    copiedTrackingCode: 'Code copied!',
+    trackOrderCta: 'Track my order',
+    guestTrackingHint:
+      'Save this unique code to track your order anytime, even without creating an account.',
+    loggedInPrefillBadge: 'Delivery details pre-filled from your account',
     payment: {
       sectionTitle: 'Payment Method & Procedure',
       sectionSubtitle: 'Select your preferred payment method below.',
@@ -989,6 +1208,79 @@ const en: Dictionary = {
       ],
     },
   },
+  track: {
+    title: 'Track Your Order',
+    subtitle:
+      'Enter your unique tracking code (e.g. KPS-7X9M-2Q4A) to check your real-time order status.',
+    inputLabel: 'Tracking code',
+    inputPlaceholder: 'e.g. KPS-7X9M-2Q4A',
+    submit: 'Track',
+    searching: 'Searching...',
+    notFound: 'No order found with this code. Please double-check the tracking code you received.',
+    privacyNotice:
+      'Privacy protected: no personal information (name, phone, address) is displayed without signing in.',
+    orderNumber: 'Order',
+    trackingCode: 'Tracking code',
+    placedOn: 'Placed on',
+    shippedOn: 'Shipped on',
+    deliveredOn: 'Delivered on',
+    paymentMethod: 'Payment',
+    cod: 'Cash on Delivery',
+    bankTransfer: 'Bank Transfer',
+    itemsTitle: 'Order Items',
+    subtotal: 'Subtotal',
+    shipping: 'Shipping',
+    shippingFree: 'Free',
+    total: 'Total',
+    carrierButton: 'Track parcel on carrier website',
+    carrierPending: 'The delivery company tracking link will appear here once your order is shipped.',
+    signInPrompt: 'Have a Kapsy account?',
+    signInLink: 'Sign in to view all your orders',
+    statuses: {
+      new: 'Received',
+      confirmed: 'Confirmed',
+      shipped: 'Shipped',
+      delivered: 'Delivered',
+      cancelled: 'Cancelled',
+    },
+  },
+  account: {
+    title: 'My Kapsy Account',
+    subtitle: 'Sign in or create an account to view your order history and track active deliveries.',
+    signInTab: 'Sign In',
+    registerTab: 'Register',
+    emailLabel: 'Email address',
+    passwordLabel: 'Password',
+    fullNameLabel: 'Full name',
+    signInButton: 'Sign In',
+    registerButton: 'Create Account',
+    signingIn: 'Signing in...',
+    registering: 'Creating...',
+    checkEmailNotice:
+      'Account created! Please check your inbox to verify your email address, then sign in.',
+    passwordTooShort: 'Password must be at least 6 characters long.',
+    trackWithoutAccount: 'Ordered as a guest?',
+    trackWithoutAccountCta: 'Track with a unique code',
+    ordersTab: 'My Orders',
+    profileTab: 'Delivery Details',
+    signOut: 'Sign Out',
+    noOrdersTitle: 'No orders yet',
+    noOrdersDesc:
+      'Orders you place while signed in appear here automatically, or link a previous guest order using its tracking code.',
+    browseShop: 'Browse Shop',
+    claimTitle: 'Link a guest order to your account',
+    claimPlaceholder: 'Tracking code (e.g. KPS-7X9M-2Q4A)',
+    claimButton: 'Link Order',
+    claimSuccess: 'Order linked to your account!',
+    profileTitle: 'Saved Delivery Details',
+    profileSubtitle: 'These details automatically pre-fill your checkout form on future orders.',
+    saveProfile: 'Save Details',
+    profileSaved: 'Details saved!',
+    deliveryAddress: 'Delivery',
+    carrierButton: 'Track on carrier site',
+    copyCode: 'Copy code',
+    copiedCode: 'Copied!',
+  },
   notFound: {
     title: 'Page Not Found',
     description: "Sorry, the page you're looking for doesn't exist or has been moved.",
@@ -1011,12 +1303,15 @@ const ar: Dictionary = {
   nav: {
     home: 'الرئيسية',
     shop: 'المتجر',
+    track: 'تتبع الطلب',
+    account: 'حسابي',
     about: 'من نحن',
     contact: 'اتصل بنا',
     cartLabel: 'فتح السلة',
     openMenu: 'فتح القائمة',
     closeMenu: 'إغلاق القائمة',
     switchLanguage: 'تغيير اللغة',
+    toggleDarkMode: 'تغيير الوضع الليلي',
   },
   home: {
     badge: 'جلد طبيعي مصنوع يدوياً · المغرب',
@@ -1050,6 +1345,16 @@ const ar: Dictionary = {
     heroDesc:
       'أساور ومحافظ جلدية عالية الجودة، مصنوعة يدوياً على أيدي حرفيين شغوفين. قطع فريدة، متينة وأنيقة، مصممة لترافقك عبر الزمن.',
     collectionTitle: 'تصفح المجموعة',
+    searchPlaceholder: 'ابحث عن منتج، لون، أو مادة...',
+    filtersButton: 'الفلاتر',
+    filtersTitle: 'تصفية حسب',
+    clearFilters: 'مسح الفلاتر',
+    priceRange: 'الميزانية',
+    allPrices: 'كل الأسعار',
+    under200: 'أقل من 200 د.م.',
+    between200And400: '200 – 400 د.م.',
+    over400: 'أكثر من 400 د.م.',
+    outOfStock: 'نفد المخزون',
     filterAll: 'الكل',
     filterBracelet: 'الأساور',
     filterWallet: 'المحافظ',
@@ -1073,6 +1378,12 @@ const ar: Dictionary = {
     size: 'المقاس',
     quantity: 'الكمية',
     addToCart: 'إضافة إلى السلة',
+    outOfStock: 'غير متوفر حالياً',
+    inStock: 'متوفر',
+    zoomPhoto: 'تكبير الصورة',
+    closeLightbox: 'إغلاق',
+    relatedTitle: 'قد يعجبك أيضاً',
+    relatedSubtitle: 'إبداعات جلدية أخرى من مجموعتنا.',
     notFoundTitle: 'المنتج غير موجود',
     notFoundDesc: 'هذا المنتج غير موجود أو لم يعد متوفراً في متجرنا حالياً.',
     backToShop: 'العودة إلى المتجر',
@@ -1121,6 +1432,13 @@ const ar: Dictionary = {
     modalBankTransferNote:
       'لإتمام طلبك عبر التحويل البنكي، يرجى تحويل المبلغ الإجمالي إلى رقم الحساب (RIB) أدناه ثم إرسال إيصال التحويل عبر واتساب.',
     modalClose: 'العودة إلى المتجر',
+    trackingCodeLabel: 'رمز التتبع الفريد',
+    copyTrackingCode: 'نسخ الرمز',
+    copiedTrackingCode: 'تم النسخ!',
+    trackOrderCta: 'تتبع طلبي',
+    guestTrackingHint:
+      'احتفظ بهذا الرمز الفريد لتتبع حالة طلبك في أي وقت حتى بدون إنشاء حساب.',
+    loggedInPrefillBadge: 'تم تعبئة معلوماتك تلقائياً من حسابك',
     payment: {
       sectionTitle: 'طريقة الدفع والإجراءات',
       sectionSubtitle: 'اختر وسيلة الدفع الأنسب لك لإتمام الطلب.',
@@ -1394,6 +1712,78 @@ const ar: Dictionary = {
         },
       ],
     },
+  },
+  track: {
+    title: 'تتبع طلبك',
+    subtitle: 'أدخل رمز التتبع الفريد (مثال: KPS-7X9M-2Q4A) لمعرفة حالة طلبك لحظة بلحظة.',
+    inputLabel: 'رمز التتبع',
+    inputPlaceholder: 'مثال: KPS-7X9M-2Q4A',
+    submit: 'تتبع',
+    searching: 'جارٍ البحث...',
+    notFound: 'لم يتم العثور على طلب بهذا الرمز. يرجى التأكد من الرمز الذي استلمته عند الطلب.',
+    privacyNotice:
+      'حماية الخصوصية: لا يتم عرض أي معلومات شخصية (الاسم، الهاتف، العنوان) بدون تسجيل الدخول.',
+    orderNumber: 'الطلب',
+    trackingCode: 'رمز التتبع',
+    placedOn: 'تاريخ الطلب',
+    shippedOn: 'تاريخ الشحن',
+    deliveredOn: 'تاريخ التوصيل',
+    paymentMethod: 'الدفع',
+    cod: 'الدفع عند الاستلام',
+    bankTransfer: 'التحويل البنكي',
+    itemsTitle: 'المنتجات المطلوبة',
+    subtotal: 'المجموع الفرعي',
+    shipping: 'التوصيل',
+    shippingFree: 'مجاني',
+    total: 'الإجمالي',
+    carrierButton: 'تتبع الطرد لدى شركة التوصيل',
+    carrierPending: 'سيظهر رابط تتبع شركة التوصيل هنا بمجرد شحن طلبك.',
+    signInPrompt: 'هل لديك حساب في كابسي؟',
+    signInLink: 'سجّل الدخول لعرض جميع طلباتك',
+    statuses: {
+      new: 'تم الاستلام',
+      confirmed: 'مؤكد',
+      shipped: 'تم الشحن',
+      delivered: 'تم التوصيل',
+      cancelled: 'ملغى',
+    },
+  },
+  account: {
+    title: 'حسابي في كابسي',
+    subtitle: 'سجّل الدخول أو أنشئ حساباً لمتابعة طلباتك السابقة والحالية بكل سهولة.',
+    signInTab: 'تسجيل الدخول',
+    registerTab: 'إنشاء حساب',
+    emailLabel: 'البريد الإلكتروني',
+    passwordLabel: 'كلمة المرور',
+    fullNameLabel: 'الاسم الكامل',
+    signInButton: 'دخول',
+    registerButton: 'إنشاء حساب',
+    signingIn: 'جارٍ الدخول...',
+    registering: 'جارٍ الإنشاء...',
+    checkEmailNotice:
+      'تم إنشاء الحساب! يرجى التحقق من بريدك الإلكتروني لتأكيد حسابك ثم تسجيل الدخول.',
+    passwordTooShort: 'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.',
+    trackWithoutAccount: 'طلبت بدون حساب؟',
+    trackWithoutAccountCta: 'تتبع الطلب بالرمز الفريد',
+    ordersTab: 'طلباتي',
+    profileTab: 'معلومات التوصيل',
+    signOut: 'تسجيل الخروج',
+    noOrdersTitle: 'لا توجد طلبات مسجلة بعد',
+    noOrdersDesc:
+      'ستظهر طلباتك الجديدة هنا تلقائياً، أو يمكنك ربط طلب سابق عبر رمز التتبع الفريد.',
+    browseShop: 'تصفح المتجر',
+    claimTitle: 'ربط طلب سابق بدون حساب',
+    claimPlaceholder: 'رمز التتبع (مثال: KPS-7X9M-2Q4A)',
+    claimButton: 'ربط الطلب',
+    claimSuccess: 'تم ربط الطلب بحسابك بنجاح!',
+    profileTitle: 'معلومات التوصيل المحفوظة',
+    profileSubtitle: 'يتم استخدام هذه المعلومات لتعبئة السلة تلقائياً في طلباتك القادمة.',
+    saveProfile: 'حفظ المعلومات',
+    profileSaved: 'تم حفظ المعلومات بنجاح!',
+    deliveryAddress: 'التوصيل',
+    carrierButton: 'تتبع لدى شركة التوصيل',
+    copyCode: 'نسخ الرمز',
+    copiedCode: 'تم النسخ!',
   },
   notFound: {
     title: 'الصفحة غير موجودة',

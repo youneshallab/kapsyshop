@@ -17,11 +17,20 @@ interface FooterProps {
   dict: Dictionary['footer'];
   infoNav: Dictionary['infoNav'];
   shopLabel: string;
+  trackLabel: string;
+  accountLabel: string;
 }
 
 const INSTAGRAM_PREVIEWS = ['/is1.jpg', '/is2.jpg', '/is3.jpg'];
 
-export default function Footer({ locale, dict, infoNav, shopLabel }: FooterProps) {
+export default function Footer({
+  locale,
+  dict,
+  infoNav,
+  shopLabel,
+  trackLabel,
+  accountLabel,
+}: FooterProps) {
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +63,7 @@ export default function Footer({ locale, dict, infoNav, shopLabel }: FooterProps
   };
 
   return (
-    <footer className="mt-16 w-full bg-white">
+    <footer className="mt-16 w-full bg-white dark:bg-slate-950">
       {/* Decorative Wave Transition */}
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -64,12 +73,12 @@ export default function Footer({ locale, dict, infoNav, shopLabel }: FooterProps
         aria-hidden="true"
       >
         <path
-          fill="#1E3A8A"
+          className="fill-[#1E3A8A] dark:fill-slate-900"
           d="M0,96L80,106.7C160,117,320,139,480,128C640,117,800,75,960,69.3C1120,64,1280,96,1360,112L1440,128L1440,160L0,160Z"
         />
       </svg>
 
-      <div className="bg-brand-900 text-white">
+      <div className="bg-brand-900 text-white dark:bg-slate-900">
         <div className="mx-auto max-w-[1440px] px-4 pb-12 pt-10 sm:px-6 lg:px-10 lg:pt-14">
           {/* Top Grid */}
           <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
@@ -130,6 +139,22 @@ export default function Footer({ locale, dict, infoNav, shopLabel }: FooterProps
                       className="text-white/90 transition-colors hover:text-sky-300"
                     >
                       {shopLabel}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href={`/${locale}/track`}
+                      className="text-white/90 transition-colors hover:text-sky-300"
+                    >
+                      {trackLabel}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href={`/${locale}/account`}
+                      className="text-white/90 transition-colors hover:text-sky-300"
+                    >
+                      {accountLabel}
                     </Link>
                   </li>
                   <li>

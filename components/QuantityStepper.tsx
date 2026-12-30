@@ -27,7 +27,7 @@ export default function QuantityStepper({
   return (
     <div
       className={cn(
-        'inline-flex items-center rounded-full border border-slate-300 bg-white transition-colors hover:border-brand-900',
+        'inline-flex items-center rounded-full border border-slate-300 bg-white transition-colors hover:border-brand-900 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-sky-400',
         isSm ? 'h-8 px-1.5' : 'h-11 px-2',
         className
       )}
@@ -38,7 +38,7 @@ export default function QuantityStepper({
         disabled={quantity <= min}
         aria-label="Decrease quantity"
         className={cn(
-          'flex items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-900 disabled:cursor-not-allowed disabled:opacity-40 focus-ring',
+          'flex items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white focus-ring',
           isSm ? 'h-6 w-6' : 'h-8 w-8'
         )}
       >
@@ -47,7 +47,7 @@ export default function QuantityStepper({
 
       <span
         className={cn(
-          'min-w-[2rem] text-center font-semibold text-brand-900 tabular-nums',
+          'min-w-[2rem] text-center font-semibold text-brand-900 tabular-nums dark:text-slate-100',
           isSm ? 'text-sm' : 'text-base'
         )}
       >
@@ -60,7 +60,7 @@ export default function QuantityStepper({
         disabled={quantity >= max}
         aria-label="Increase quantity"
         className={cn(
-          'flex items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-900 disabled:cursor-not-allowed disabled:opacity-40 focus-ring',
+          'flex items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white focus-ring',
           isSm ? 'h-6 w-6' : 'h-8 w-8'
         )}
       >

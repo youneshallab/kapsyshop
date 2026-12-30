@@ -40,7 +40,7 @@ export default async function HomePage({
   return (
     <div>
       {/* Hero Section preserving signature Kapsy wave aesthetic */}
-      <section className="relative flex min-h-[520px] items-center justify-center overflow-hidden bg-gradient-to-b from-sky-100 via-sky-200 to-sky-100 px-4 py-20 sm:min-h-[600px] sm:px-6 sm:py-28 lg:min-h-[calc(88svh-5rem)] lg:px-10">
+      <section className="relative flex min-h-[520px] items-center justify-center overflow-hidden bg-gradient-to-b from-sky-100 via-sky-200 to-sky-100 px-4 py-20 dark:from-slate-900 dark:via-brand-950 dark:to-slate-900 sm:min-h-[600px] sm:px-6 sm:py-28 lg:min-h-[calc(88svh-5rem)] lg:px-10">
         {/* Top Decorative Waves */}
         <svg
           className="pointer-events-none absolute inset-x-0 top-0 h-16 w-full rotate-180 opacity-85 sm:h-24 lg:h-28"
@@ -55,33 +55,33 @@ export default async function HomePage({
             d="M0,224L60,202.7C120,181,240,139,360,138.7C480,139,600,181,720,176C840,171,960,117,1080,106.7C1200,96,1320,128,1380,144L1440,160L1440,260L0,260Z"
           />
           <path
-            fill="#ffffff"
+            className="fill-white dark:fill-slate-950"
             d="M0,160L60,154.7C120,149,240,139,360,154.7C480,171,600,213,720,224C840,235,960,213,1080,208C1200,203,1320,213,1380,218.7L1440,224L1440,260L0,260Z"
           />
         </svg>
 
         {/* Hero Copy */}
         <div className="relative z-10 mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-brand-900 shadow-sm backdrop-blur-sm sm:text-sm">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-brand-900 shadow-sm backdrop-blur-sm dark:bg-white/10 dark:text-sky-200 sm:text-sm">
             {dict.home.badge}
           </span>
 
-          <h1 className="mt-6 text-4xl font-bold tracking-tight text-brand-900 sm:text-6xl lg:text-7xl">
+          <h1 className="mt-6 text-4xl font-bold tracking-tight text-brand-900 dark:text-white sm:text-6xl lg:text-7xl">
             {dict.home.heroTitle}
           </h1>
 
-          <p className="mt-3 text-xl font-medium tracking-wide text-brand-800 sm:text-2xl">
+          <p className="mt-3 text-xl font-medium tracking-wide text-brand-800 dark:text-sky-300 sm:text-2xl">
             {dict.home.heroSubtitle}
           </p>
 
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-brand-950/80 sm:text-lg">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-brand-950/80 dark:text-slate-300 sm:text-lg">
             {dict.home.heroDescription}
           </p>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
             <Link
               href={`/${resolvedLocale}/products`}
-              className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-brand-900 px-8 py-4 text-base font-bold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-brand-800 hover:shadow-xl sm:w-auto focus-ring"
+              className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-brand-900 px-8 py-4 text-base font-bold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-brand-800 hover:shadow-xl dark:bg-white dark:text-brand-950 dark:hover:bg-sky-100 sm:w-auto focus-ring"
             >
               <span>{dict.home.ctaShop}</span>
               <ArrowRight className="h-5 w-5 rtl:rotate-180" />
@@ -89,7 +89,7 @@ export default async function HomePage({
 
             <Link
               href={`/${resolvedLocale}/about`}
-              className="inline-flex w-full items-center justify-center rounded-full border border-brand-900/20 bg-white/85 px-7 py-4 text-base font-semibold text-brand-900 backdrop-blur-sm transition-all hover:bg-white sm:w-auto focus-ring"
+              className="inline-flex w-full items-center justify-center rounded-full border border-brand-900/20 bg-white/85 px-7 py-4 text-base font-semibold text-brand-900 backdrop-blur-sm transition-all hover:bg-white dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20 sm:w-auto focus-ring"
             >
               {dict.home.ctaStory}
             </Link>
@@ -110,7 +110,7 @@ export default async function HomePage({
             d="M0,96L60,117.3C120,139,240,181,360,165.3C480,149,600,75,720,69.3C840,64,960,128,1080,138.7C1200,149,1320,107,1380,85.3L1440,64L1440,240L0,240Z"
           />
           <path
-            fill="#ffffff"
+            className="fill-white dark:fill-slate-950"
             d="M0,192L60,197.3C120,203,240,213,360,192C480,171,600,117,720,112C840,107,960,149,1080,165.3C1200,181,1320,171,1380,165.3L1440,160L1440,240L0,240Z"
           />
         </svg>
@@ -124,32 +124,38 @@ export default async function HomePage({
             return (
               <div
                 key={feature.title}
-                className="flex flex-col items-start rounded-2xl border border-slate-200 bg-slate-50/70 p-6 transition-shadow hover:shadow-md"
+                className="flex flex-col items-start rounded-2xl border border-slate-200 bg-slate-50/70 p-6 transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-900 text-white shadow-sm">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-900 text-white shadow-sm dark:bg-brand-600">
                   <Icon className="h-6 w-6" />
                 </div>
-                <h2 className="mt-4 text-xl font-bold text-brand-900">{feature.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{feature.desc}</p>
+                <h2 className="mt-4 text-xl font-bold text-brand-900 dark:text-white">
+                  {feature.title}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  {feature.desc}
+                </p>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* Featured Products Preview (if Contentful returns products) */}
+      {/* Featured Products Preview */}
       {featuredProducts.length > 0 && (
         <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10 lg:py-14">
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
+              <h2 className="text-3xl font-bold tracking-tight text-brand-900 dark:text-white sm:text-4xl">
                 {dict.home.featuredTitle}
               </h2>
-              <p className="mt-1.5 text-base text-slate-600">{dict.home.featuredSubtitle}</p>
+              <p className="mt-1.5 text-base text-slate-600 dark:text-slate-400">
+                {dict.home.featuredSubtitle}
+              </p>
             </div>
             <Link
               href={`/${resolvedLocale}/products`}
-              className="inline-flex items-center gap-2 text-sm font-bold text-brand-900 transition-colors hover:text-sky-600"
+              className="inline-flex items-center gap-2 text-sm font-bold text-brand-900 transition-colors hover:text-sky-600 dark:text-sky-300 dark:hover:text-sky-200"
             >
               <span>{dict.home.viewAll}</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" />

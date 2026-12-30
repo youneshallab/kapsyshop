@@ -28,11 +28,11 @@ export default function CartItemRow({
   onNavigate,
 }: CartItemRowProps) {
   return (
-    <div className="flex gap-3 rounded-xl border border-slate-200 bg-white p-3 transition-shadow hover:shadow-sm sm:gap-4">
+    <div className="flex gap-3 rounded-xl border border-slate-200 bg-white p-3 transition-shadow hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:gap-4">
       <Link
         href={`/${locale}/products/${item.id}`}
         onClick={onNavigate}
-        className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:h-24 sm:w-24"
+        className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800 sm:h-24 sm:w-24"
       >
         {item.image ? (
           <Image
@@ -54,7 +54,7 @@ export default function CartItemRow({
           <Link
             href={`/${locale}/products/${item.id}`}
             onClick={onNavigate}
-            className="truncate text-base font-semibold text-brand-900 hover:text-sky-600"
+            className="truncate text-base font-semibold text-brand-900 hover:text-sky-600 dark:text-slate-100 dark:hover:text-sky-400"
           >
             {item.name}
           </Link>
@@ -62,7 +62,7 @@ export default function CartItemRow({
             type="button"
             onClick={() => onRemove(item.id)}
             aria-label={`${removeLabel} ${item.name}`}
-            className="shrink-0 rounded-md p-1 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-ring"
+            className="shrink-0 rounded-md p-1 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50 dark:hover:text-red-400 focus-ring"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -76,7 +76,7 @@ export default function CartItemRow({
             onDecrement={() => onDecrement(item.id)}
             size="sm"
           />
-          <p className="whitespace-nowrap text-sm font-bold text-brand-900 sm:text-base">
+          <p className="whitespace-nowrap text-sm font-bold text-brand-900 dark:text-sky-300 sm:text-base">
             {formatPrice(item.price * item.quantity, locale)}
           </p>
         </div>

@@ -90,18 +90,18 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-brand-50 via-white to-slate-50 px-4 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl sm:p-9">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-brand-50 via-white to-slate-50 px-4 py-12 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
+      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl dark:border-slate-800 dark:bg-slate-900 sm:p-9">
         <div className="flex flex-col items-center text-center">
           <KapsyLogo variant="light" size="md" />
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-900">
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-900 dark:bg-brand-950 dark:text-sky-300">
             <Lock className="h-3.5 w-3.5" />
             <span>Back-Office Admin</span>
           </span>
         </div>
 
         {/* Auth Mode Switcher */}
-        <div className="mt-6 grid grid-cols-3 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+        <div className="mt-6 grid grid-cols-3 rounded-xl bg-slate-100 p-1 text-xs font-semibold dark:bg-slate-950">
           <button
             type="button"
             onClick={() => {

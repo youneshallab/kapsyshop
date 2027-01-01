@@ -3,10 +3,12 @@ import { unstable_cache } from 'next/cache';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import type {
+  Category,
   FilterGroup,
   FilterOption,
   OrderPayload,
   Product,
+  ProductColorVariant,
   ProductImage,
 } from '@/types';
 
@@ -15,6 +17,17 @@ interface ProductImageRow {
   alt: string;
   width: number | null;
   height: number | null;
+  sort_order: number;
+  color_variant_id: string | null;
+}
+
+interface ProductColorVariantRow {
+  id: string;
+  name_fr: string;
+  name_en: string;
+  name_ar: string;
+  hex: string;
+  secondary_hex: string | null;
   sort_order: number;
 }
 
@@ -26,19 +39,44 @@ interface ProductRow {
   id: number;
   slug: string;
   name: string;
+  name_en: string | null;
+  name_ar: string | null;
   category: string;
+  category_id: string | null;
   description: string;
+  description_en: string | null;
+  description_ar: string | null;
   materials: string | null;
+  materials_en: string | null;
+  materials_ar: string | null;
   size: string | null;
+  size_en: string | null;
+  size_ar: string | null;
   price: number | string;
   primary_color_name: string;
+  primary_color_name_en: string | null;
+  primary_color_name_ar: string | null;
   primary_color_hex: string;
   secondary_color_name: string;
+  secondary_color_name_en: string | null;
+  secondary_color_name_ar: string | null;
   secondary_color_hex: string;
   stock: number;
   is_active: boolean;
   product_images: ProductImageRow[] | null;
+  product_color_variants?: ProductColorVariantRow[] | null;
   product_filter_options?: ProductFilterRow[] | null;
+}
+
+interface CategoryRow {
+  id: string;
+  slug: string;
+  parent_id: string | null;
+  name_fr: string;
+  name_en: string;
+  name_ar: string;
+  sort_order: number;
+  is_active: boolean;
 }
 
 interface FilterOptionRow {
@@ -73,6 +111,19 @@ export interface PlacedOrderResult {
   total: number;
 }
 
+const PRODUCT_SELECT = `
+  id, slug, name, name_en, name_ar, category, category_id,
+  description, description_en, description_ar,
+  materials, materials_en, materials_ar,
+  size, size_en, size_ar, price,
+  primary_color_name, primary_color_name_en, primary_color_name_ar, primary_color_hex,
+  secondary_color_name, secondary_color_name_en, secondary_color_name_ar, secondary_color_hex,
+  stock, is_active,
+  product_images ( url, alt, width, height, sort_order, color_variant_id ),
+  product_color_variants ( id, name_fr, name_en, name_ar, hex, secondary_hex, sort_order ),
+  product_filter_options ( option_id )
+`;
+
 let cachedClient: SupabaseClient | null = null;
 
 export function getSupabaseClient(): SupabaseClient | null {
@@ -104,6 +155,19 @@ function mapRowToProduct(row: ProductRow): Product {
       alt: img.alt || row.name,
       width: img.width ?? undefined,
       height: img.height ?? undefined,
+      colorVariantId: img.color_variant_id ?? null,
+    }));
+
+  const sortedVariants: ProductColorVariant[] = [...(row.product_color_variants ?? [])]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((v) => ({
+      id: v.id,
+      nameFr: v.name_fr,
+      nameEn: v.name_en || v.name_fr,
+      nameAr: v.name_ar || v.name_fr,
+      hex: v.hex || '#111827',
+      secondaryHex: v.secondary_hex,
+      sortOrder: v.sort_order,
     }));
 
   const filterOptionIds = (row.product_filter_options ?? []).map((f) => f.option_id);
@@ -111,20 +175,34 @@ function mapRowToProduct(row: ProductRow): Product {
   return {
     id: String(row.id),
     name: row.name,
+    nameEn: row.name_en || undefined,
+    nameAr: row.name_ar || undefined,
     category: row.category,
+    categoryId: row.category_id ?? null,
     description: row.description,
+    descriptionEn: row.description_en || undefined,
+    descriptionAr: row.description_ar || undefined,
     materials: row.materials ?? undefined,
+    materialsEn: row.materials_en ?? undefined,
+    materialsAr: row.materials_ar ?? undefined,
     size: row.size ?? undefined,
+    sizeEn: row.size_en ?? undefined,
+    sizeAr: row.size_ar ?? undefined,
     price: Number(row.price) || 0,
     stock: Number(row.stock ?? 0),
     primaryColor: {
       name: row.primary_color_name || '',
+      nameEn: row.primary_color_name_en || undefined,
+      nameAr: row.primary_color_name_ar || undefined,
       hex: row.primary_color_hex || '#1E3A8A',
     },
     secondaryColor: {
       name: row.secondary_color_name || '',
+      nameEn: row.secondary_color_name_en || undefined,
+      nameAr: row.secondary_color_name_ar || undefined,
       hex: row.secondary_color_hex || '#000000',
     },
+    colorVariants: sortedVariants,
     images: sortedImages,
     filterOptionIds,
   };
@@ -137,15 +215,7 @@ const fetchProductsCached = unstable_cache(
 
     const { data, error } = await client
       .from('products')
-      .select(
-        `
-        id, slug, name, category, description, materials, size, price,
-        primary_color_name, primary_color_hex, secondary_color_name, secondary_color_hex,
-        stock, is_active,
-        product_images ( url, alt, width, height, sort_order ),
-        product_filter_options ( option_id )
-      `
-      )
+      .select(PRODUCT_SELECT)
       .eq('is_active', true)
       .order('price', { ascending: true })
       .order('id', { ascending: true });
@@ -157,7 +227,38 @@ const fetchProductsCached = unstable_cache(
 
     return ((data ?? []) as unknown as ProductRow[]).map(mapRowToProduct);
   },
-  ['supabase-products'],
+  ['supabase-products-v2'],
+  { revalidate: 120, tags: ['supabase-products'] }
+);
+
+const fetchCategoriesCached = unstable_cache(
+  async (): Promise<Category[]> => {
+    const client = getSupabaseClient();
+    if (!client) return [];
+
+    const { data, error } = await client
+      .from('categories')
+      .select('id, slug, parent_id, name_fr, name_en, name_ar, sort_order, is_active')
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true });
+
+    if (error) {
+      console.error('[supabase] Failed to fetch categories:', error.message);
+      return [];
+    }
+
+    return ((data ?? []) as unknown as CategoryRow[]).map((c) => ({
+      id: c.id,
+      slug: c.slug,
+      parentId: c.parent_id,
+      nameFr: c.name_fr,
+      nameEn: c.name_en || c.name_fr,
+      nameAr: c.name_ar || c.name_fr,
+      sortOrder: c.sort_order,
+      isActive: c.is_active,
+    }));
+  },
+  ['supabase-categories'],
   { revalidate: 120, tags: ['supabase-products'] }
 );
 
@@ -217,6 +318,10 @@ export const getProducts = cache(async (): Promise<Product[]> => {
   return fetchProductsCached();
 });
 
+export const getCategories = cache(async (): Promise<Category[]> => {
+  return fetchCategoriesCached();
+});
+
 export const getFilterGroups = cache(async (): Promise<FilterGroup[]> => {
   return fetchFilterGroupsCached();
 });
@@ -232,18 +337,7 @@ export const getProductById = cache(async (id: string): Promise<Product | null> 
   if (!client) return null;
 
   const numericId = Number(id);
-  const query = client
-    .from('products')
-    .select(
-      `
-      id, slug, name, category, description, materials, size, price,
-      primary_color_name, primary_color_hex, secondary_color_name, secondary_color_hex,
-      stock, is_active,
-      product_images ( url, alt, width, height, sort_order ),
-      product_filter_options ( option_id )
-    `
-    )
-    .eq('is_active', true);
+  const query = client.from('products').select(PRODUCT_SELECT).eq('is_active', true);
 
   const { data, error } = Number.isNaN(numericId)
     ? await query.eq('slug', id).maybeSingle()
@@ -258,18 +352,21 @@ export const getProductById = cache(async (id: string): Promise<Product | null> 
 });
 
 export async function submitOrder(payload: OrderPayload): Promise<PlacedOrderResult> {
-  // Use the browser SSR client in client context so a logged-in customer's auth.uid()
-  // is automatically sent to place_order() and links the order to their account.
   const client =
     typeof window !== 'undefined' ? createSupabaseBrowserClient() : getSupabaseClient();
   if (!client) {
     throw new Error('Supabase configuration is missing.');
   }
 
-  const rpcItems = payload.items.map((item) => ({
-    product_id: Number(item.id),
-    quantity: item.quantity,
-  }));
+  const rpcItems = payload.items.map((item) => {
+    const rawProductId = item.productId ?? item.id.split('::')[0];
+    return {
+      product_id: Number(rawProductId),
+      quantity: item.quantity,
+      selected_color: item.selectedColor ?? '',
+      image: item.image ?? '',
+    };
+  });
 
   const { data, error } = await client.rpc('place_order', {
     p_full_name: payload.fullName.trim(),
@@ -294,7 +391,6 @@ export async function submitOrder(payload: OrderPayload): Promise<PlacedOrderRes
     total: number;
   };
 
-  // Non-blocking push notification trigger for admin phones
   if (typeof window !== 'undefined') {
     fetch('/api/orders/notify', {
       method: 'POST',

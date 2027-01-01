@@ -50,6 +50,7 @@ export default function CartCheckoutClient({ locale, dict }: CartCheckoutClientP
   const [submittedMethod, setSubmittedMethod] = useState<PaymentMethod>('cod');
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [trackingCode, setTrackingCode] = useState<string | null>(null);
+  const [submittedTotal, setSubmittedTotal] = useState<number>(0);
   const [copiedTracking, setCopiedTracking] = useState(false);
   const [prefilledFromAccount, setPrefilledFromAccount] = useState(false);
 
@@ -133,6 +134,7 @@ export default function CartCheckoutClient({ locale, dict }: CartCheckoutClientP
 
       setOrderNumber(placed.orderNumber);
       setTrackingCode(placed.trackingCode);
+      setSubmittedTotal(placed.total);
       setSubmittedMethod(paymentMethod);
       clearCart();
       setFullName('');
@@ -331,11 +333,9 @@ export default function CartCheckoutClient({ locale, dict }: CartCheckoutClientP
                 {paymentMethod === 'bank_transfer' && (
                   <BankRibBox
                     className="mt-4"
-                    beneficiaryLabel={dict.payment.bankTransfer.beneficiaryLabel}
-                    ribLabel={dict.payment.bankTransfer.ribLabel}
-                    copyLabel={dict.payment.bankTransfer.copyRib}
-                    copiedLabel={dict.payment.bankTransfer.copiedRib}
-                    sendReceiptLabel={dict.payment.bankTransfer.sendReceiptWhatsapp}
+                    title={dict.payment.bankTransfer.whatsappCardTitle}
+                    description={dict.payment.bankTransfer.whatsappCardDesc}
+                    ctaLabel={dict.payment.bankTransfer.requestRibWhatsapp}
                     whatsappMessage={`${dict.payment.bankTransfer.whatsappPrefill} (${formatPrice(total, locale)})`}
                   />
                 )}
@@ -697,14 +697,12 @@ export default function CartCheckoutClient({ locale, dict }: CartCheckoutClientP
             </p>
             <BankRibBox
               compact
-              beneficiaryLabel={dict.payment.bankTransfer.beneficiaryLabel}
-              ribLabel={dict.payment.bankTransfer.ribLabel}
-              copyLabel={dict.payment.bankTransfer.copyRib}
-              copiedLabel={dict.payment.bankTransfer.copiedRib}
-              sendReceiptLabel={dict.payment.bankTransfer.sendReceiptWhatsapp}
+              title={dict.payment.bankTransfer.whatsappCardTitle}
+              description={dict.payment.bankTransfer.whatsappCardDesc}
+              ctaLabel={dict.payment.bankTransfer.requestRibWhatsapp}
               whatsappMessage={
                 orderNumber
-                  ? `${dict.payment.bankTransfer.whatsappPrefill} (#${orderNumber})`
+                  ? `${dict.payment.bankTransfer.whatsappPrefill} #${orderNumber}${trackingCode ? ` · ${trackingCode}` : ''} (${formatPrice(submittedTotal, locale)})`
                   : dict.payment.bankTransfer.whatsappPrefill
               }
             />

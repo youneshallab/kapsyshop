@@ -29,6 +29,7 @@ export interface AdminOrderItem {
   product_id: number | null;
   product_name: string;
   product_image: string;
+  selected_color?: string;
   unit_price: number;
   quantity: number;
   line_total: number;
@@ -632,6 +633,7 @@ export default function OrdersManager({
                                   </p>
                                   <p className="text-xs text-slate-500 dark:text-slate-400">
                                     {item.quantity} × {formatPrice(item.unit_price)}
+                                    {item.selected_color ? ` · ${item.selected_color}` : ''}
                                   </p>
                                 </div>
                                 <p className="text-sm font-bold text-brand-900 dark:text-sky-300">

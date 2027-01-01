@@ -78,6 +78,7 @@ export interface Dictionary {
     sortPriceDesc: string;
     sortName: string;
     itemsCount: string;
+    allCategories: string;
     addToCart: string;
     addedToCart: string;
     viewProduct: string;
@@ -89,6 +90,7 @@ export interface Dictionary {
     breadcrumbHome: string;
     breadcrumbShop: string;
     colors: string;
+    selectColor: string;
     materials: string;
     size: string;
     quantity: string;
@@ -167,11 +169,9 @@ export interface Dictionary {
         badge: string;
         description: string;
         steps: string[];
-        beneficiaryLabel: string;
-        ribLabel: string;
-        copyRib: string;
-        copiedRib: string;
-        sendReceiptWhatsapp: string;
+        whatsappCardTitle: string;
+        whatsappCardDesc: string;
+        requestRibWhatsapp: string;
         whatsappPrefill: string;
       };
     };
@@ -352,6 +352,7 @@ const fr: Dictionary = {
     sortPriceDesc: 'Prix décroissant',
     sortName: 'Nom (A–Z)',
     itemsCount: 'articles',
+    allCategories: 'Tout voir',
     addToCart: 'Ajouter au panier',
     addedToCart: 'Ajouté !',
     viewProduct: 'Voir le produit',
@@ -363,6 +364,7 @@ const fr: Dictionary = {
     breadcrumbHome: 'Accueil',
     breadcrumbShop: 'Boutique',
     colors: 'Couleurs',
+    selectColor: 'Choisir une couleur',
     materials: 'Matériaux',
     size: 'Taille',
     quantity: 'Quantité',
@@ -419,7 +421,7 @@ const fr: Dictionary = {
     modalMessage:
       'Merci pour votre commande ! Un membre de notre équipe vous contactera très prochainement pour confirmer la livraison.',
     modalBankTransferNote:
-      'Pour finaliser votre commande par virement, veuillez effectuer le virement sur notre RIB ci-dessous puis nous envoyer le reçu sur WhatsApp.',
+      'Pour finaliser votre commande par virement bancaire, cliquez sur le bouton WhatsApp ci-dessous : un agent Kapsy vous enverra immédiatement notre document RIB officiel.',
     modalClose: 'Retour à la boutique',
     trackingCodeLabel: 'Code de suivi unique',
     copyTrackingCode: 'Copier le code',
@@ -445,19 +447,19 @@ const fr: Dictionary = {
       },
       bankTransfer: {
         title: 'Virement bancaire',
-        badge: 'RIB',
+        badge: 'Sécurisé',
         description: 'Idéal pour un cadeau livré directement ou pour régler à distance par virement.',
         steps: [
           'Validez votre commande avec vos informations de livraison.',
-          'Effectuez le virement bancaire du montant total vers le RIB Kapsy ci-dessous.',
-          'Envoyez la capture ou le reçu du virement sur WhatsApp ou par e-mail pour lancer l’expédition.',
+          'Cliquez sur le bouton WhatsApp après confirmation : un agent Kapsy vous transmettra le document RIB officiel.',
+          'Effectuez le virement et envoyez le reçu sur la même conversation WhatsApp pour lancer l’expédition.',
         ],
-        beneficiaryLabel: 'Bénéficiaire',
-        ribLabel: 'RIB Bancaire',
-        copyRib: 'Copier le RIB',
-        copiedRib: 'RIB copié !',
-        sendReceiptWhatsapp: 'Envoyer le reçu de virement sur WhatsApp',
-        whatsappPrefill: 'Bonjour Kapsy, voici mon reçu de virement bancaire pour ma commande :',
+        whatsappCardTitle: 'Document RIB envoyé par un agent Kapsy',
+        whatsappCardDesc:
+          'Pour des raisons de sécurité, notre RIB n’est pas affiché publiquement. Dès la validation de votre commande, un conseiller Kapsy vous l’envoie directement sur WhatsApp.',
+        requestRibWhatsapp: 'Recevoir le RIB Kapsy sur WhatsApp',
+        whatsappPrefill:
+          'Bonjour Kapsy, je viens de passer une commande par virement bancaire et je souhaite recevoir le RIB officiel :',
       },
     },
   },
@@ -684,14 +686,14 @@ const fr: Dictionary = {
           ],
         },
         {
-          heading: '2. Virement bancaire (RIB)',
+          heading: '2. Virement bancaire (via un conseiller Kapsy)',
           paragraphs: [
-            "Vous pouvez également régler par virement bancaire, idéal si vous souhaitez offrir un cadeau livré directement au destinataire ou payer à distance.",
+            "Vous pouvez également régler par virement bancaire, idéal si vous souhaitez offrir un cadeau livré directement au destinataire ou payer à distance. Pour votre sécurité, notre RIB n'est pas affiché publiquement sur le site.",
           ],
           bullets: [
             'Choisissez « Virement bancaire » au moment de valider votre commande.',
-            'Effectuez le virement du montant total sur le RIB Kapsy ci-dessous.',
-            'Envoyez-nous le reçu du virement sur WhatsApp ou par e-mail pour confirmer l’expédition immédiate.',
+            'Cliquez sur le lien WhatsApp affiché après validation pour contacter un agent Kapsy.',
+            'Notre agent vous envoie le document RIB officiel ; envoyez-lui ensuite le reçu du virement pour lancer l’expédition immédiate.',
           ],
           showBankRib: true,
         },
@@ -858,6 +860,7 @@ const en: Dictionary = {
     sortPriceDesc: 'Price: High to Low',
     sortName: 'Name (A–Z)',
     itemsCount: 'items',
+    allCategories: 'View all',
     addToCart: 'Add to Cart',
     addedToCart: 'Added!',
     viewProduct: 'View product',
@@ -869,6 +872,7 @@ const en: Dictionary = {
     breadcrumbHome: 'Home',
     breadcrumbShop: 'Shop',
     colors: 'Colors',
+    selectColor: 'Select a color',
     materials: 'Materials',
     size: 'Size',
     quantity: 'Quantity',
@@ -925,7 +929,7 @@ const en: Dictionary = {
     modalMessage:
       "Thank you for your order! We're almost there — one of our team members will contact you shortly to finalize delivery details.",
     modalBankTransferNote:
-      'To finalize your bank transfer order, please transfer the order total to the RIB below and send us your receipt on WhatsApp.',
+      'To finalize your bank transfer order, tap the WhatsApp button below — one of our Kapsy agents will immediately send you our official RIB document.',
     modalClose: 'Back to Shop',
     trackingCodeLabel: 'Unique Tracking Code',
     copyTrackingCode: 'Copy code',
@@ -951,19 +955,19 @@ const en: Dictionary = {
       },
       bankTransfer: {
         title: 'Bank Transfer (Virement)',
-        badge: 'RIB',
+        badge: 'Secure',
         description: 'Ideal for direct gift deliveries or paying securely by bank transfer.',
         steps: [
           'Place your order with your delivery information.',
-          'Transfer the exact order total to the Kapsy bank RIB below.',
-          'Send your transfer receipt via WhatsApp or email so we dispatch your order immediately.',
+          'Tap the WhatsApp button after checkout so a Kapsy agent sends you our official RIB document.',
+          'Complete the transfer and reply with your receipt on WhatsApp to dispatch your order immediately.',
         ],
-        beneficiaryLabel: 'Beneficiary',
-        ribLabel: 'Bank RIB',
-        copyRib: 'Copy RIB',
-        copiedRib: 'RIB Copied!',
-        sendReceiptWhatsapp: 'Send transfer receipt on WhatsApp',
-        whatsappPrefill: 'Hello Kapsy, here is my bank transfer receipt for my order:',
+        whatsappCardTitle: 'Official RIB sent privately by a Kapsy agent',
+        whatsappCardDesc:
+          'For security reasons, our bank RIB is not published on the website. Once your order is placed, message us on WhatsApp and an agent will send you the RIB document right away.',
+        requestRibWhatsapp: 'Get Kapsy RIB on WhatsApp',
+        whatsappPrefill:
+          'Hello Kapsy, I just placed a bank transfer order and would like to receive the official RIB:',
       },
     },
   },
@@ -1189,14 +1193,14 @@ const en: Dictionary = {
           ],
         },
         {
-          heading: '2. Bank Transfer (Virement)',
+          heading: '2. Bank Transfer (via Kapsy WhatsApp Agent)',
           paragraphs: [
-            'We also accept bank transfers—ideal when sending a gift directly to a recipient or paying remotely.',
+            'We also accept bank transfers—ideal when sending a gift directly to a recipient or paying remotely. For security, our RIB is never published publicly on the website.',
           ],
           bullets: [
             'Select "Bank Transfer (Virement)" during checkout.',
-            'Transfer your order total to the Kapsy bank RIB below.',
-            'Send your transfer receipt via WhatsApp or email so we ship your order right away.',
+            'Click the WhatsApp button shown after placing your order to reach a Kapsy agent.',
+            'Our agent sends you the official Kapsy RIB document; send back your transfer receipt to ship immediately.',
           ],
           showBankRib: true,
         },
@@ -1363,6 +1367,7 @@ const ar: Dictionary = {
     sortPriceDesc: 'السعر: من الأعلى إلى الأقل',
     sortName: 'الاسم (أ – ي)',
     itemsCount: 'منتجات',
+    allCategories: 'عرض الكل',
     addToCart: 'إضافة إلى السلة',
     addedToCart: 'تمت الإضافة!',
     viewProduct: 'عرض المنتج',
@@ -1374,6 +1379,7 @@ const ar: Dictionary = {
     breadcrumbHome: 'الرئيسية',
     breadcrumbShop: 'المتجر',
     colors: 'الألوان',
+    selectColor: 'اختر اللون',
     materials: 'المواد',
     size: 'المقاس',
     quantity: 'الكمية',
@@ -1430,7 +1436,7 @@ const ar: Dictionary = {
     modalMessage:
       'شكراً لطلبك من كابسي! سيتواصل معك أحد أعضاء فريقنا قريباً جداً لتأكيد تفاصيل التوصيل.',
     modalBankTransferNote:
-      'لإتمام طلبك عبر التحويل البنكي، يرجى تحويل المبلغ الإجمالي إلى رقم الحساب (RIB) أدناه ثم إرسال إيصال التحويل عبر واتساب.',
+      'لإتمام طلبك عبر التحويل البنكي، اضغط على زر واتساب أدناه وسيرسل لك أحد مستشاري كابسي وثيقة الـ RIB الرسمية فوراً.',
     modalClose: 'العودة إلى المتجر',
     trackingCodeLabel: 'رمز التتبع الفريد',
     copyTrackingCode: 'نسخ الرمز',
@@ -1456,19 +1462,19 @@ const ar: Dictionary = {
       },
       bankTransfer: {
         title: 'التحويل البنكي (Virement)',
-        badge: 'RIB',
+        badge: 'آمن',
         description: 'خيار مثالي لإرسال هدية مباشرة أو للدفع عن بُعد عبر التحويل البنكي.',
         steps: [
           'أكمل طلبك بإدخال معلومات التوصيل وتأكيده.',
-          'قم بتحويل المبلغ الإجمالي للطلب إلى رقم الحساب البنكي (RIB) أدناه.',
-          'أرسل صورة إيصال التحويل عبر واتساب أو البريد الإلكتروني ليتم شحن طلبك فوراً.',
+          'اضغط على زر واتساب بعد تأكيد الطلب ليرسل لك أحد مستشاري كابسي وثيقة الـ RIB الرسمية.',
+          'قم بالتحويل وأرسل الإيصال في نفس محادثة واتساب ليتم شحن طلبك فوراً.',
         ],
-        beneficiaryLabel: 'المستفيد',
-        ribLabel: 'رقم الحساب (RIB)',
-        copyRib: 'نسخ الـ RIB',
-        copiedRib: 'تم النسخ!',
-        sendReceiptWhatsapp: 'إرسال إيصال التحويل عبر واتساب',
-        whatsappPrefill: 'مرحباً كابسي، هذا إيصال التحويل البنكي الخاص بطلبي:',
+        whatsappCardTitle: 'إرسال وثيقة الـ RIB بشكل خاص عبر مستشار كابسي',
+        whatsappCardDesc:
+          'لدواعي الأمان، لا يتم عرض رقم الحساب البنكي (RIB) بشكل علني في الموقع. بعد تأكيد طلبك، تواصل معنا عبر واتساب وسيرسل لك فريقنا وثيقة الـ RIB مباشرة.',
+        requestRibWhatsapp: 'الحصول على RIB كابسي عبر واتساب',
+        whatsappPrefill:
+          'مرحباً كابسي، قمت للتو بتقديم طلب عبر التحويل البنكي وأرغب في الحصول على وثيقة الـ RIB الرسمية:',
       },
     },
   },
@@ -1694,14 +1700,14 @@ const ar: Dictionary = {
           ],
         },
         {
-          heading: '2. التحويل البنكي (RIB)',
+          heading: '2. التحويل البنكي (عبر مستشار كابسي على واتساب)',
           paragraphs: [
-            'نوفر أيضاً إمكانية الدفع عبر التحويل البنكي، وهو مثالي لإرسال هدية مباشرة أو للدفع عن بُعد.',
+            'نوفر أيضاً إمكانية الدفع عبر التحويل البنكي، وهو مثالي لإرسال هدية مباشرة أو للدفع عن بُعد. لحماية بياناتنا، لا يُعرض الـ RIB علناً على الموقع.',
           ],
           bullets: [
             'اختر «التحويل البنكي» عند إتمام طلبك.',
-            'حوّل المبلغ الإجمالي إلى رقم الحساب البنكي (RIB) الخاص بكابسي أدناه.',
-            'أرسل إيصال التحويل عبر واتساب أو البريد الإلكتروني لتأكيد الشحن الفوري.',
+            'اضغط على رابط واتساب الذي يظهر بعد تأكيد الطلب للتواصل مع أحد مستشارينا.',
+            'سيرسل لك فريقنا وثيقة الـ RIB الرسمية، ثم أرسل إيصال التحويل لتأكيد الشحن الفوري.',
           ],
           showBankRib: true,
         },

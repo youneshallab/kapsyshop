@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -14,15 +14,26 @@ import {
   X,
 } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
-import type { FilterGroup, Product } from '@/types';
+import type { Category, FilterGroup, Product } from '@/types';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 import type { Locale } from '@/lib/i18n/config';
-import { cn, formatPrice, translateCategory } from '@/lib/utils';
+import {
+  cn,
+  formatPrice,
+  getProductColorLabel,
+  getProductDescription,
+  getProductMaterials,
+  getProductName,
+  getProductSize,
+  getVariantName,
+  translateCategory,
+} from '@/lib/utils';
 import QuantityStepper from './QuantityStepper';
 import ProductCard from './ProductCard';
 
 interface ProductDetailClientProps {
   product: Product;
+  categories: Category[];
   filterGroups: FilterGroup[];
   relatedProducts: Product[];
   locale: Locale;
@@ -32,12 +43,16 @@ interface ProductDetailClientProps {
 
 export default function ProductDetailClient({
   product,
+  categories,
   filterGroups,
   relatedProducts,
   locale,
   dict,
   productsDict,
 }: ProductDetailClientProps) {
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
+    product.colorVariants[0]?.id ?? null
+  );
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
@@ -45,12 +60,43 @@ export default function ProductDetailClient({
   const addItem = useCartStore((state) => state.addItem);
   const openCart = useCartStore((state) => state.openCart);
 
-  const totalImages = product.images.length;
-  const activeImage = product.images[selectedImageIdx] ?? product.images[0];
+  const displayName = getProductName(product, locale);
+  const displayDesc = getProductDescription(product, locale);
+  const displayMaterials = getProductMaterials(product, locale);
+  const displaySize = getProductSize(product, locale);
+  const categoryLabel = translateCategory(
+    product.category,
+    locale,
+    categories,
+    product.categoryId
+  );
+
+  const activeVariant =
+    product.colorVariants.find((v) => v.id === selectedVariantId) ?? null;
+
+  // Color-linked gallery: when a color variant is selected and has linked photos, show those photos
+  // (plus unlinked general photos); if none are linked to that color yet, show all product photos.
+  const displayedImages = useMemo(() => {
+    if (!activeVariant) return product.images;
+    const linked = product.images.filter((img) => img.colorVariantId === activeVariant.id);
+    if (linked.length === 0) return product.images;
+    const general = product.images.filter((img) => !img.colorVariantId);
+    return [...linked, ...general];
+  }, [product.images, activeVariant]);
+
+  const totalImages = displayedImages.length;
+  const safeImageIdx = totalImages > 0 ? Math.min(selectedImageIdx, totalImages - 1) : 0;
+  const activeImage = displayedImages[safeImageIdx] ?? displayedImages[0];
+
   const isOutOfStock = product.stock <= 0;
-  const colorLabel = [product.primaryColor.name, product.secondaryColor.name]
-    .filter(Boolean)
-    .join(' / ');
+  const activeColorLabel = activeVariant
+    ? getVariantName(activeVariant, locale)
+    : getProductColorLabel(product, locale);
+
+  const handleSelectColorVariant = (variantId: string) => {
+    setSelectedVariantId(variantId);
+    setSelectedImageIdx(0); // Immediately show the first photo linked to the chosen color!
+  };
 
   const goPrev = () => {
     if (totalImages <= 1) return;
@@ -62,7 +108,6 @@ export default function ProductDetailClient({
     setSelectedImageIdx((idx) => (idx + 1) % totalImages);
   };
 
-  // Keyboard navigation in fullscreen lightbox
   useEffect(() => {
     if (!lightboxOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -79,7 +124,6 @@ export default function ProductDetailClient({
     };
   }, [lightboxOpen, totalImages]);
 
-  // Compute human-readable filter tags assigned to this product
   const assignedTags = filterGroups
     .map((group) => {
       const matched = group.options.filter((opt) => product.filterOptionIds.includes(opt.id));
@@ -103,12 +147,15 @@ export default function ProductDetailClient({
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
+    const lineId = activeVariant ? `${product.id}::${activeVariant.id}` : product.id;
     addItem(
       {
-        id: product.id,
-        name: product.name,
+        id: lineId,
+        productId: product.id,
+        name: displayName,
         price: product.price,
-        image: product.images[0]?.url ?? '',
+        image: displayedImages[0]?.url ?? product.images[0]?.url ?? '',
+        selectedColor: activeVariant ? getVariantName(activeVariant, locale) : undefined,
       },
       quantity
     );
@@ -134,25 +181,26 @@ export default function ProductDetailClient({
         </Link>
         <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 rtl:rotate-180" />
         <span className="min-w-0 truncate font-medium text-brand-900 dark:text-sky-300">
-          {product.name}
+          {displayName}
         </span>
       </nav>
 
-      {/* Main 2-Column Responsive Layout */}
+      {/* Main 2-Column Layout */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-        {/* Multi-Photo Gallery */}
+        {/* Multi-Photo Color-Linked Gallery */}
         <div className="lg:col-span-6">
           <div className="lg:sticky lg:top-28">
             <div className="group relative aspect-square max-h-[68vh] w-full overflow-hidden rounded-2xl bg-slate-100 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-800 sm:max-h-none sm:rounded-3xl">
               {activeImage ? (
                 <Image
+                  key={activeImage.url}
                   src={activeImage.url}
-                  alt={activeImage.alt || product.name}
+                  alt={activeImage.alt || displayName}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   onClick={() => setLightboxOpen(true)}
-                  className="cursor-zoom-in object-cover transition-transform duration-300"
+                  className="cursor-zoom-in object-cover transition-opacity duration-300"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center font-display text-5xl text-slate-300 dark:text-slate-700">
@@ -160,7 +208,6 @@ export default function ProductDetailClient({
                 </div>
               )}
 
-              {/* Zoom Button */}
               {activeImage && (
                 <button
                   type="button"
@@ -172,7 +219,6 @@ export default function ProductDetailClient({
                 </button>
               )}
 
-              {/* Prev / Next Controls + Counter for Multi-Photo Products */}
               {totalImages > 1 && (
                 <>
                   <button
@@ -192,30 +238,29 @@ export default function ProductDetailClient({
                     <ChevronRight className="h-5 w-5 rtl:rotate-180" />
                   </button>
                   <span className="absolute bottom-3 end-3 rounded-full bg-slate-950/70 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
-                    {selectedImageIdx + 1} / {totalImages}
+                    {safeImageIdx + 1} / {totalImages}
                   </span>
                 </>
               )}
             </div>
 
-            {/* Thumbnail Strip */}
             {totalImages > 1 && (
               <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
-                {product.images.map((img, idx) => (
+                {displayedImages.map((img, idx) => (
                   <button
                     key={`${img.url}-${idx}`}
                     type="button"
                     onClick={() => setSelectedImageIdx(idx)}
                     className={cn(
                       'relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition-all focus-ring',
-                      idx === selectedImageIdx
+                      idx === safeImageIdx
                         ? 'border-brand-900 ring-2 ring-brand-900/20 dark:border-sky-400 dark:ring-sky-400/25'
                         : 'border-transparent opacity-70 hover:opacity-100'
                     )}
                   >
                     <Image
                       src={img.url}
-                      alt={`${product.name} view ${idx + 1}`}
+                      alt={`${displayName} view ${idx + 1}`}
                       fill
                       sizes="80px"
                       className="object-cover"
@@ -231,7 +276,7 @@ export default function ProductDetailClient({
         <div className="flex flex-col lg:col-span-6">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="rounded-full bg-brand-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-900 dark:bg-brand-950 dark:text-sky-300">
-              {translateCategory(product.category, locale)}
+              {categoryLabel}
             </span>
             <span className="rounded-full bg-brand-900 px-4 py-1 text-base font-bold text-white dark:bg-brand-600">
               {formatPrice(product.price, locale)}
@@ -249,53 +294,93 @@ export default function ProductDetailClient({
           </div>
 
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-brand-900 dark:text-white sm:text-4xl">
-            {product.name}
+            {displayName}
           </h1>
 
-          {/* Colors */}
-          <div className="mt-6 flex items-center gap-3">
-            <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-              {dict.colors}:
-            </span>
-            <div className="flex items-center">
-              <span
-                className="z-10 h-7 w-7 rounded-full border-2 border-white shadow-sm dark:border-slate-900"
-                style={{ backgroundColor: product.primaryColor.hex }}
-                title={product.primaryColor.name}
-              />
-              <span
-                className="-ms-2 h-7 w-7 rounded-full border-2 border-white shadow-sm dark:border-slate-900"
-                style={{ backgroundColor: product.secondaryColor.hex }}
-                title={product.secondaryColor.name}
-              />
+          {/* Interactive Color Variant Selector (linked to product photos!) */}
+          {product.colorVariants.length > 0 ? (
+            <div className="mt-6">
+              <div className="flex items-center gap-2 text-sm">
+                <span className="font-semibold text-slate-500 dark:text-slate-400">
+                  {dict.selectColor}:
+                </span>
+                <span className="font-bold text-brand-900 dark:text-white">{activeColorLabel}</span>
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-2.5">
+                {product.colorVariants.map((variant) => {
+                  const isSelected = variant.id === activeVariant?.id;
+                  const vName = getVariantName(variant, locale);
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      onClick={() => handleSelectColorVariant(variant.id)}
+                      aria-pressed={isSelected}
+                      className={cn(
+                        'inline-flex items-center gap-2 rounded-full border-2 px-3.5 py-1.5 text-xs font-bold transition-all focus-ring',
+                        isSelected
+                          ? 'border-brand-900 bg-brand-50 text-brand-900 shadow-sm dark:border-sky-400 dark:bg-brand-950 dark:text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-brand-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-sky-400'
+                      )}
+                    >
+                      <span
+                        className="h-4 w-4 shrink-0 rounded-full border border-black/15"
+                        style={{ backgroundColor: variant.hex }}
+                      />
+                      <span>{vName}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            {colorLabel && (
-              <span className="text-sm font-semibold text-brand-900 dark:text-slate-200">
-                {colorLabel}
+          ) : (
+            <div className="mt-6 flex items-center gap-3">
+              <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+                {dict.colors}:
               </span>
-            )}
-          </div>
+              <div className="flex items-center">
+                <span
+                  className="z-10 h-7 w-7 rounded-full border-2 border-white shadow-sm dark:border-slate-900"
+                  style={{ backgroundColor: product.primaryColor.hex }}
+                  title={product.primaryColor.name}
+                />
+                {product.secondaryColor.name && (
+                  <span
+                    className="-ms-2 h-7 w-7 rounded-full border-2 border-white shadow-sm dark:border-slate-900"
+                    style={{ backgroundColor: product.secondaryColor.hex }}
+                    title={product.secondaryColor.name}
+                  />
+                )}
+              </div>
+              {activeColorLabel && (
+                <span className="text-sm font-semibold text-brand-900 dark:text-slate-200">
+                  {activeColorLabel}
+                </span>
+              )}
+            </div>
+          )}
 
           {/* Specs & Custom Filter Attributes */}
-          {(product.materials || product.size || assignedTags.length > 0) && (
+          {(displayMaterials || displaySize || assignedTags.length > 0) && (
             <dl className="mt-6 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2">
-              {product.materials && (
+              {displayMaterials && (
                 <div>
                   <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {dict.materials}
                   </dt>
                   <dd className="mt-1 text-sm font-semibold text-brand-900 dark:text-white">
-                    {product.materials}
+                    {displayMaterials}
                   </dd>
                 </div>
               )}
-              {product.size && (
+              {displaySize && (
                 <div>
                   <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {dict.size}
                   </dt>
                   <dd className="mt-1 text-sm font-semibold text-brand-900 dark:text-white">
-                    {product.size}
+                    {displaySize}
                   </dd>
                 </div>
               )}
@@ -319,10 +404,10 @@ export default function ProductDetailClient({
             </dl>
           )}
 
-          {/* Description */}
-          {product.description && (
+          {/* Localized Description */}
+          {displayDesc && (
             <div className="mt-6 whitespace-pre-line text-base leading-relaxed text-slate-700 dark:text-slate-300">
-              {product.description}
+              {displayDesc}
             </div>
           )}
 
@@ -382,7 +467,13 @@ export default function ProductDetailClient({
           </p>
           <div className="mt-6 grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 lg:grid-cols-4 lg:gap-7">
             {relatedProducts.map((item) => (
-              <ProductCard key={item.id} product={item} locale={locale} dict={productsDict} />
+              <ProductCard
+                key={item.id}
+                product={item}
+                categories={categories}
+                locale={locale}
+                dict={productsDict}
+              />
             ))}
           </div>
         </section>
@@ -438,7 +529,7 @@ export default function ProductDetailClient({
           >
             <Image
               src={activeImage.url}
-              alt={activeImage.alt || product.name}
+              alt={activeImage.alt || displayName}
               fill
               sizes="100vw"
               className="object-contain"

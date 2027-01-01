@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { isValidLocale, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { getFilterGroups, getProducts } from '@/lib/supabase';
+import { getCategories, getFilterGroups, getProducts } from '@/lib/supabase';
 import ProductCatalog from '@/components/ProductCatalog';
 
 export const revalidate = 300;
@@ -30,7 +30,11 @@ export default async function ProductsPage({
   const { locale } = await params;
   const resolvedLocale: Locale = isValidLocale(locale) ? locale : 'fr';
   const dict = getDictionary(resolvedLocale);
-  const [products, filterGroups] = await Promise.all([getProducts(), getFilterGroups()]);
+  const [products, categories, filterGroups] = await Promise.all([
+    getProducts(),
+    getCategories(),
+    getFilterGroups(),
+  ]);
 
   return (
     <div>
@@ -66,6 +70,7 @@ export default async function ProductsPage({
       {/* Interactive Filterable & Sortable Catalog */}
       <ProductCatalog
         products={products}
+        categories={categories}
         filterGroups={filterGroups}
         locale={resolvedLocale}
         dict={dict.products}

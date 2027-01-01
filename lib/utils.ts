@@ -1,11 +1,65 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import type { ProductColor } from '@/types';
+import type { Category, Product, ProductColor, ProductColorVariant } from '@/types';
 import type { Locale } from '@/lib/i18n/config';
 import { SITE_CONFIG } from '@/lib/constants';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
+}
+
+export function pickLocalized(
+  fr: string | null | undefined,
+  en: string | null | undefined,
+  ar: string | null | undefined,
+  locale: Locale
+): string {
+  const cleanFr = (fr ?? '').trim();
+  const cleanEn = (en ?? '').trim();
+  const cleanAr = (ar ?? '').trim();
+  if (locale === 'ar') return cleanAr || cleanFr || cleanEn;
+  if (locale === 'en') return cleanEn || cleanFr || cleanAr;
+  return cleanFr || cleanEn || cleanAr;
+}
+
+export function getProductName(product: Product, locale: Locale): string {
+  return pickLocalized(product.name, product.nameEn, product.nameAr, locale);
+}
+
+export function getProductDescription(product: Product, locale: Locale): string {
+  return pickLocalized(product.description, product.descriptionEn, product.descriptionAr, locale);
+}
+
+export function getProductMaterials(product: Product, locale: Locale): string {
+  return pickLocalized(product.materials, product.materialsEn, product.materialsAr, locale);
+}
+
+export function getProductSize(product: Product, locale: Locale): string {
+  return pickLocalized(product.size, product.sizeEn, product.sizeAr, locale);
+}
+
+export function getProductColorLabel(product: Product, locale: Locale): string {
+  const primary = pickLocalized(
+    product.primaryColor.name,
+    product.primaryColor.nameEn,
+    product.primaryColor.nameAr,
+    locale
+  );
+  const secondary = pickLocalized(
+    product.secondaryColor.name,
+    product.secondaryColor.nameEn,
+    product.secondaryColor.nameAr,
+    locale
+  );
+  return [primary, secondary].filter(Boolean).join(' / ');
+}
+
+export function getVariantName(variant: ProductColorVariant, locale: Locale): string {
+  return pickLocalized(variant.nameFr, variant.nameEn, variant.nameAr, locale);
+}
+
+export function getCategoryName(category: Category, locale: Locale): string {
+  return pickLocalized(category.nameFr, category.nameEn, category.nameAr, locale);
 }
 
 export function parseProductColor(raw?: string): ProductColor {
@@ -57,13 +111,32 @@ export function calculateOrderTotal(subtotal: number) {
   };
 }
 
-export function translateCategory(category: string, locale: Locale): string {
+export function translateCategory(
+  category: string,
+  locale: Locale,
+  categories?: Category[],
+  categoryId?: string | null
+): string {
+  if (categories && categories.length > 0) {
+    const byId = categoryId ? categories.find((c) => c.id === categoryId) : undefined;
+    if (byId) return getCategoryName(byId, locale);
+
+    const normalized = category.trim().toLowerCase();
+    const byName = categories.find(
+      (c) =>
+        c.nameFr.toLowerCase() === normalized ||
+        c.nameEn.toLowerCase() === normalized ||
+        c.slug.toLowerCase() === normalized
+    );
+    if (byName) return getCategoryName(byName, locale);
+  }
+
   const normalized = category.trim().toLowerCase();
-  if (normalized === 'bracelet') {
-    if (locale === 'ar') return 'سوار';
+  if (normalized === 'bracelet' || normalized === 'bracelets') {
+    if (locale === 'ar') return 'أساور';
     return 'Bracelet';
   }
-  if (normalized === 'wallet') {
+  if (normalized === 'wallet' || normalized === 'portefeuille' || normalized === 'portefeuilles') {
     if (locale === 'ar') return 'محفظة';
     if (locale === 'fr') return 'Portefeuille';
     return 'Wallet';

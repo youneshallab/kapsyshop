@@ -1,6 +1,18 @@
 export interface ProductColor {
   name: string;
+  nameEn?: string;
+  nameAr?: string;
   hex: string;
+}
+
+export interface ProductColorVariant {
+  id: string;
+  nameFr: string;
+  nameEn: string;
+  nameAr: string;
+  hex: string;
+  secondaryHex?: string | null;
+  sortOrder: number;
 }
 
 export interface ProductImage {
@@ -8,6 +20,18 @@ export interface ProductImage {
   alt: string;
   width?: number;
   height?: number;
+  colorVariantId?: string | null;
+}
+
+export interface Category {
+  id: string;
+  slug: string;
+  parentId: string | null;
+  nameFr: string;
+  nameEn: string;
+  nameAr: string;
+  sortOrder: number;
+  isActive: boolean;
 }
 
 export interface FilterOption {
@@ -36,24 +60,38 @@ export interface FilterGroup {
 export interface Product {
   id: string;
   name: string;
+  nameEn?: string;
+  nameAr?: string;
   category: string;
+  categoryId?: string | null;
   description: string;
+  descriptionEn?: string;
+  descriptionAr?: string;
   materials?: string;
+  materialsEn?: string;
+  materialsAr?: string;
   size?: string;
+  sizeEn?: string;
+  sizeAr?: string;
   price: number;
   stock: number;
   primaryColor: ProductColor;
   secondaryColor: ProductColor;
+  colorVariants: ProductColorVariant[];
   images: ProductImage[];
   filterOptionIds: string[];
 }
 
 export interface CartItem {
+  /** Unique cart line key (e.g. "42" or "42::variant-uuid") */
   id: string;
+  /** Underlying numeric product id as string */
+  productId?: string;
   name: string;
   price: number;
   quantity: number;
   image: string;
+  selectedColor?: string;
 }
 
 export type PaymentMethod = 'cod' | 'bank_transfer';
@@ -82,6 +120,7 @@ export interface TrackedOrderItem {
   product_id: number | null;
   product_name: string;
   product_image: string;
+  selected_color?: string;
   unit_price: number;
   quantity: number;
   line_total: number;

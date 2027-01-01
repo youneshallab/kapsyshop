@@ -95,11 +95,9 @@ export default function InfoPageLayout({ locale, activeSlug, dict }: InfoPageLay
                 {section.showBankRib && (
                   <BankRibBox
                     className="mt-4"
-                    beneficiaryLabel={dict.cart.payment.bankTransfer.beneficiaryLabel}
-                    ribLabel={dict.cart.payment.bankTransfer.ribLabel}
-                    copyLabel={dict.cart.payment.bankTransfer.copyRib}
-                    copiedLabel={dict.cart.payment.bankTransfer.copiedRib}
-                    sendReceiptLabel={dict.cart.payment.bankTransfer.sendReceiptWhatsapp}
+                    title={dict.cart.payment.bankTransfer.whatsappCardTitle}
+                    description={dict.cart.payment.bankTransfer.whatsappCardDesc}
+                    ctaLabel={dict.cart.payment.bankTransfer.requestRibWhatsapp}
                     whatsappMessage={dict.cart.payment.bankTransfer.whatsappPrefill}
                   />
                 )}

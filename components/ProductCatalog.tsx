@@ -2,14 +2,15 @@
 
 import { useMemo, useState } from 'react';
 import { Filter, Search, SlidersHorizontal, X } from 'lucide-react';
-import type { FilterGroup, FilterOption, Product } from '@/types';
+import type { Category, FilterGroup, FilterOption, Product } from '@/types';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 import type { Locale } from '@/lib/i18n/config';
-import { cn, translateCategory } from '@/lib/utils';
+import { cn, getCategoryName, getProductName } from '@/lib/utils';
 import ProductCard from './ProductCard';
 
 interface ProductCatalogProps {
   products: Product[];
+  categories: Category[];
   filterGroups: FilterGroup[];
   locale: Locale;
   dict: Dictionary['products'];
@@ -32,35 +33,53 @@ function getOptionLabel(option: FilterOption, locale: Locale): string {
 
 export default function ProductCatalog({
   products,
+  categories,
   filterGroups,
   locale,
   dict,
 }: ProductCatalogProps) {
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [selectedUniverseId, setSelectedUniverseId] = useState<string>('all');
+  const [selectedSubCatId, setSelectedSubCatId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [priceRange, setPriceRange] = useState<PriceRange>('all');
   const [sort, setSort] = useState<SortOption>('price-asc');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // Selected options grouped by filter group ID (OR within a group, AND across groups)
   const [selectedByGroup, setSelectedByGroup] = useState<Record<string, string[]>>({});
 
-  // Dynamic categories from live products (supports custom categories added by admins)
-  const categories = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const p of products) {
-      const cat = p.category.trim();
-      if (!cat) continue;
-      counts.set(cat, (counts.get(cat) ?? 0) + 1);
-    }
-    return [...counts.entries()].map(([id, count]) => ({
-      id,
-      label: translateCategory(id, locale),
-      count,
-    }));
-  }, [products, locale]);
+  // Hierarchical universes (parentId === null) and their child sub-categories
+  const universes = useMemo(
+    () => categories.filter((c) => c.parentId === null && c.isActive),
+    [categories]
+  );
 
-  // Only show filter groups that have at least one option
+  const categoryParentMap = useMemo(() => {
+    const map = new Map<string, string | null>();
+    for (const c of categories) {
+      map.set(c.id, c.parentId);
+    }
+    return map;
+  }, [categories]);
+
+  const productMatchesUniverse = (p: Product, universeId: string): boolean => {
+    if (universeId === 'all') return true;
+    if (!p.categoryId) return false;
+    if (p.categoryId === universeId) return true;
+    return categoryParentMap.get(p.categoryId) === universeId;
+  };
+
+  const visibleSubCategories = useMemo(() => {
+    const subs =
+      selectedUniverseId === 'all'
+        ? categories.filter((c) => c.parentId !== null && c.isActive)
+        : categories.filter((c) => c.parentId === selectedUniverseId && c.isActive);
+
+    return subs.map((sub) => ({
+      cat: sub,
+      count: products.filter((p) => p.categoryId === sub.id).length,
+    }));
+  }, [categories, products, selectedUniverseId]);
+
   const activeFilterGroups = useMemo(
     () => filterGroups.filter((g) => g.isActive && g.options.length > 0),
     [filterGroups]
@@ -83,13 +102,15 @@ export default function ProductCatalog({
   const activeFilterCount = useMemo(() => {
     let count = Object.values(selectedByGroup).reduce((sum, arr) => sum + arr.length, 0);
     if (priceRange !== 'all') count += 1;
-    if (categoryFilter !== 'all') count += 1;
+    if (selectedUniverseId !== 'all') count += 1;
+    if (selectedSubCatId !== 'all') count += 1;
     if (searchQuery.trim()) count += 1;
     return count;
-  }, [selectedByGroup, priceRange, categoryFilter, searchQuery]);
+  }, [selectedByGroup, priceRange, selectedUniverseId, selectedSubCatId, searchQuery]);
 
   const clearAllFilters = () => {
-    setCategoryFilter('all');
+    setSelectedUniverseId('all');
+    setSelectedSubCatId('all');
     setSearchQuery('');
     setPriceRange('all');
     setSelectedByGroup({});
@@ -102,10 +123,10 @@ export default function ProductCatalog({
     );
 
     const filtered = products.filter((p) => {
-      if (
-        categoryFilter !== 'all' &&
-        p.category.toLowerCase() !== categoryFilter.toLowerCase()
-      ) {
+      if (selectedUniverseId !== 'all' && !productMatchesUniverse(p, selectedUniverseId)) {
+        return false;
+      }
+      if (selectedSubCatId !== 'all' && p.categoryId !== selectedSubCatId) {
         return false;
       }
 
@@ -116,19 +137,25 @@ export default function ProductCatalog({
       if (q) {
         const haystack = [
           p.name,
+          p.nameEn ?? '',
+          p.nameAr ?? '',
           p.category,
           p.description,
+          p.descriptionEn ?? '',
+          p.descriptionAr ?? '',
           p.materials ?? '',
-          p.size ?? '',
+          p.materialsEn ?? '',
+          p.materialsAr ?? '',
           p.primaryColor.name,
-          p.secondaryColor.name,
+          p.primaryColor.nameEn ?? '',
+          p.primaryColor.nameAr ?? '',
+          ...p.colorVariants.flatMap((v) => [v.nameFr, v.nameEn, v.nameAr]),
         ]
           .join(' ')
           .toLowerCase();
         if (!haystack.includes(q)) return false;
       }
 
-      // Custom admin filters: AND across groups, OR within each group
       for (const [, optIds] of activeGroupEntries) {
         const hasMatch = optIds.some((optId) => p.filterOptionIds.includes(optId));
         if (!hasMatch) return false;
@@ -140,11 +167,21 @@ export default function ProductCatalog({
     return [...filtered].sort((a, b) => {
       if (sort === 'price-asc') return a.price - b.price;
       if (sort === 'price-desc') return b.price - a.price;
-      return a.name.localeCompare(b.name);
+      return getProductName(a, locale).localeCompare(getProductName(b, locale));
     });
-  }, [products, categoryFilter, priceRange, searchQuery, selectedByGroup, sort]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    products,
+    selectedUniverseId,
+    selectedSubCatId,
+    priceRange,
+    searchQuery,
+    selectedByGroup,
+    sort,
+    locale,
+    categoryParentMap,
+  ]);
 
-  // Flat list of selected custom option chips for quick removal
   const selectedChips = useMemo(() => {
     const chips: Array<{ groupId: string; optionId: string; label: string; colorHex?: string | null }> = [];
     for (const g of activeFilterGroups) {
@@ -235,64 +272,115 @@ export default function ProductCatalog({
           </div>
         </div>
 
-        {/* Category Pills Row */}
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-          <button
-            type="button"
-            onClick={() => setCategoryFilter('all')}
-            aria-pressed={categoryFilter === 'all'}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-semibold transition-all focus-ring',
-              categoryFilter === 'all'
-                ? 'border-brand-900 bg-brand-900 text-white shadow-sm dark:border-sky-500 dark:bg-brand-600'
-                : 'border-slate-200 bg-white text-brand-900 hover:border-brand-900 hover:bg-brand-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-400'
-            )}
-          >
-            <span>{dict.filterAll}</span>
-            <span
+        {/* Level 1: Top-level Universes (All / Leather Accessories / Leather Clothes) */}
+        {universes.length > 0 && (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Universes">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedUniverseId('all');
+                setSelectedSubCatId('all');
+              }}
+              aria-pressed={selectedUniverseId === 'all'}
               className={cn(
-                'rounded-full px-1.5 py-0.5 text-xs',
-                categoryFilter === 'all'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                'inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-bold transition-all focus-ring',
+                selectedUniverseId === 'all'
+                  ? 'border-brand-900 bg-brand-900 text-white shadow-sm dark:border-sky-500 dark:bg-brand-600'
+                  : 'border-slate-200 bg-white text-brand-900 hover:border-brand-900 hover:bg-brand-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-400'
               )}
             >
-              {products.length}
-            </span>
-          </button>
-
-          {categories.map((cat) => {
-            const active = categoryFilter.toLowerCase() === cat.id.toLowerCase();
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setCategoryFilter(cat.id)}
-                aria-pressed={active}
+              <span>{dict.filterAll}</span>
+              <span
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-semibold transition-all focus-ring',
-                  active
-                    ? 'border-brand-900 bg-brand-900 text-white shadow-sm dark:border-sky-500 dark:bg-brand-600'
-                    : 'border-slate-200 bg-white text-brand-900 hover:border-brand-900 hover:bg-brand-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-400'
+                  'rounded-full px-1.5 py-0.5 text-xs',
+                  selectedUniverseId === 'all'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
                 )}
               >
-                <span>{cat.label}</span>
-                <span
+                {products.length}
+              </span>
+            </button>
+
+            {universes.map((u) => {
+              const active = selectedUniverseId === u.id;
+              const uCount = products.filter((p) => productMatchesUniverse(p, u.id)).length;
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedUniverseId(u.id);
+                    setSelectedSubCatId('all');
+                  }}
+                  aria-pressed={active}
                   className={cn(
-                    'rounded-full px-1.5 py-0.5 text-xs',
+                    'inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-bold transition-all focus-ring',
                     active
-                      ? 'bg-white/20 text-white'
-                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                      ? 'border-brand-900 bg-brand-900 text-white shadow-sm dark:border-sky-500 dark:bg-brand-600'
+                      : 'border-slate-200 bg-white text-brand-900 hover:border-brand-900 hover:bg-brand-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-400'
                   )}
                 >
-                  {cat.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  <span>{getCategoryName(u, locale)}</span>
+                  <span
+                    className={cn(
+                      'rounded-full px-1.5 py-0.5 text-xs',
+                      active
+                        ? 'bg-white/20 text-white'
+                        : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                    )}
+                  >
+                    {uCount}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-        {/* Collapsible Admin-Customizable Filters Panel */}
+        {/* Level 2: Sub-categories under selected Universe (Bracelets, Wallets, Jackets, Belts...) */}
+        {visibleSubCategories.length > 0 && (
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Subcategories">
+            {selectedUniverseId !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setSelectedSubCatId('all')}
+                className={cn(
+                  'rounded-full px-3 py-1 text-xs font-semibold transition-all',
+                  selectedSubCatId === 'all'
+                    ? 'bg-brand-100 text-brand-900 dark:bg-sky-500/20 dark:text-sky-300'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800'
+                )}
+              >
+                {dict.allCategories}
+              </button>
+            )}
+            {visibleSubCategories
+              .filter(({ count }) => count > 0 || selectedUniverseId !== 'all')
+              .map(({ cat, count }) => {
+                const active = selectedSubCatId === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedSubCatId(active ? 'all' : cat.id)}
+                    aria-pressed={active}
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-all',
+                      active
+                        ? 'bg-brand-900 text-white dark:bg-sky-500 dark:text-slate-950'
+                        : 'bg-slate-100 text-slate-700 hover:bg-brand-50 hover:text-brand-900 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                    )}
+                  >
+                    <span>{getCategoryName(cat, locale)}</span>
+                    <span className="opacity-70">({count})</span>
+                  </button>
+                );
+              })}
+          </div>
+        )}
+
+        {/* Collapsible Admin-Customizable Filters Panel (Gender, Colors, Sizes, Materials, Style, Price) */}
         {filtersOpen && (
           <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 animate-fade-in dark:border-slate-800 dark:bg-slate-900/90">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
@@ -311,7 +399,6 @@ export default function ProductCatalog({
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {/* Dynamic Admin Filter Groups (Gender, Colors, Sizes, Style, etc.) */}
               {activeFilterGroups.map((group) => {
                 const selectedIds = selectedByGroup[group.id] ?? [];
                 return (
@@ -350,7 +437,6 @@ export default function ProductCatalog({
                 );
               })}
 
-              {/* Price Range Filter */}
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {dict.priceRange}
@@ -441,7 +527,13 @@ export default function ProductCatalog({
       {visibleProducts.length > 0 ? (
         <div className="mt-8 grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 lg:grid-cols-3 lg:gap-7 xl:grid-cols-4">
           {visibleProducts.map((product) => (
-            <ProductCard key={product.id} product={product} locale={locale} dict={dict} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              categories={categories}
+              locale={locale}
+              dict={dict}
+            />
           ))}
         </div>
       ) : (

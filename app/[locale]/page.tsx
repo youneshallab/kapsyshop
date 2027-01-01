@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Banknote, Sparkles, Truck } from 'lucide-react';
 import { isValidLocale, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { getProducts } from '@/lib/supabase';
+import { getCategories, getProducts } from '@/lib/supabase';
 import ProductCard from '@/components/ProductCard';
 
 export const revalidate = 300;
@@ -16,7 +16,7 @@ export default async function HomePage({
   const { locale } = await params;
   const resolvedLocale: Locale = isValidLocale(locale) ? locale : 'fr';
   const dict = getDictionary(resolvedLocale);
-  const products = await getProducts();
+  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   const featuredProducts = products.slice(0, 4);
 
   const features = [
@@ -167,6 +167,7 @@ export default async function HomePage({
               <ProductCard
                 key={product.id}
                 product={product}
+                categories={categories}
                 locale={resolvedLocale}
                 dict={dict.products}
               />

@@ -5,36 +5,66 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Check, Images, ShoppingBag } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
-import type { Product } from '@/types';
+import type { Category, Product } from '@/types';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 import type { Locale } from '@/lib/i18n/config';
-import { formatPrice, translateCategory } from '@/lib/utils';
+import {
+  cn,
+  formatPrice,
+  getProductColorLabel,
+  getProductName,
+  getVariantName,
+  translateCategory,
+} from '@/lib/utils';
 
 interface ProductCardProps {
   product: Product;
+  categories?: Category[];
   locale: Locale;
   dict: Pick<Dictionary['products'], 'addToCart' | 'addedToCart' | 'viewProduct' | 'outOfStock'>;
 }
 
-export default function ProductCard({ product, locale, dict }: ProductCardProps) {
+export default function ProductCard({ product, categories, locale, dict }: ProductCardProps) {
   const addItem = useCartStore((state) => state.addItem);
   const openCart = useCartStore((state) => state.openCart);
   const [justAdded, setJustAdded] = useState(false);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
+    product.colorVariants[0]?.id ?? null
+  );
 
-  const coverImage = product.images[0];
-  const hoverImage = product.images[1];
+  const displayName = getProductName(product, locale);
+  const categoryLabel = translateCategory(
+    product.category,
+    locale,
+    categories,
+    product.categoryId
+  );
+
+  const activeVariant =
+    product.colorVariants.find((v) => v.id === selectedVariantId) ?? null;
+
+  // If a color variant is active and has linked images, prioritize them
+  const variantImages = activeVariant
+    ? product.images.filter((img) => img.colorVariantId === activeVariant.id)
+    : [];
+  const coverImage = variantImages[0] ?? product.images[0];
+  const hoverImage = variantImages[1] ?? (variantImages.length === 0 ? product.images[1] : undefined);
+
   const isOutOfStock = product.stock <= 0;
-  const colorLabel = [product.primaryColor.name, product.secondaryColor.name]
-    .filter(Boolean)
-    .join(' / ');
+  const colorLabel = activeVariant
+    ? getVariantName(activeVariant, locale)
+    : getProductColorLabel(product, locale);
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
+    const lineId = activeVariant ? `${product.id}::${activeVariant.id}` : product.id;
     addItem({
-      id: product.id,
-      name: product.name,
+      id: lineId,
+      productId: product.id,
+      name: displayName,
       price: product.price,
       image: coverImage?.url ?? '',
+      selectedColor: activeVariant ? getVariantName(activeVariant, locale) : undefined,
     });
     setJustAdded(true);
     openCart();
@@ -46,14 +76,14 @@ export default function ProductCard({ product, locale, dict }: ProductCardProps)
       {/* Image with smooth 2nd-photo hover preview */}
       <Link
         href={`/${locale}/products/${product.id}`}
-        aria-label={`${dict.viewProduct}: ${product.name}`}
+        aria-label={`${dict.viewProduct}: ${displayName}`}
         className="relative aspect-square w-full overflow-hidden bg-slate-100 dark:bg-slate-800"
       >
         {coverImage ? (
           <>
             <Image
               src={coverImage.url}
-              alt={coverImage.alt || product.name}
+              alt={coverImage.alt || displayName}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               className={`object-cover transition-all duration-500 ${
@@ -63,7 +93,7 @@ export default function ProductCard({ product, locale, dict }: ProductCardProps)
             {hoverImage && (
               <Image
                 src={hoverImage.url}
-                alt={hoverImage.alt || product.name}
+                alt={hoverImage.alt || displayName}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                 className="object-cover opacity-0 transition-all duration-500 group-hover:scale-105 group-hover:opacity-100"
@@ -77,7 +107,7 @@ export default function ProductCard({ product, locale, dict }: ProductCardProps)
         )}
 
         <span className="absolute start-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-brand-900 shadow-sm backdrop-blur-sm dark:bg-slate-900/90 dark:text-sky-200 sm:start-3 sm:top-3 sm:px-3 sm:py-1 sm:text-xs">
-          {translateCategory(product.category, locale)}
+          {categoryLabel}
         </span>
 
         {product.images.length > 1 && (
@@ -101,31 +131,66 @@ export default function ProductCard({ product, locale, dict }: ProductCardProps)
             href={`/${locale}/products/${product.id}`}
             className="line-clamp-2 text-base font-semibold leading-snug text-brand-900 transition-colors hover:text-sky-600 dark:text-white dark:hover:text-sky-400 sm:text-lg"
           >
-            {product.name}
+            {displayName}
           </Link>
           <span className="w-fit shrink-0 rounded-full bg-brand-50 px-2.5 py-0.5 text-sm font-bold text-brand-900 dark:bg-brand-950 dark:text-sky-300 sm:py-1">
             {formatPrice(product.price, locale)}
           </span>
         </div>
 
-        {/* Color Swatches */}
+        {/* Interactive Color Variant Swatches (swap card photo on click!) */}
         <div className="mt-2.5 flex items-center gap-1.5 sm:mt-3 sm:gap-2">
-          <div className="flex shrink-0 items-center">
-            <span
-              className="z-10 h-4 w-4 rounded-full border-2 border-white shadow-sm dark:border-slate-900 sm:h-5 sm:w-5"
-              style={{ backgroundColor: product.primaryColor.hex }}
-              title={product.primaryColor.name}
-            />
-            <span
-              className="-ms-1.5 h-4 w-4 rounded-full border-2 border-white shadow-sm dark:border-slate-900 sm:-ms-2 sm:h-5 sm:w-5"
-              style={{ backgroundColor: product.secondaryColor.hex }}
-              title={product.secondaryColor.name}
-            />
-          </div>
-          {colorLabel && (
-            <span className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:text-xs">
-              {colorLabel}
-            </span>
+          {product.colorVariants.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {product.colorVariants.map((variant) => {
+                const isSelected = variant.id === activeVariant?.id;
+                const vName = getVariantName(variant, locale);
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    onClick={() => setSelectedVariantId(variant.id)}
+                    title={vName}
+                    aria-label={vName}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      'h-5 w-5 rounded-full border-2 transition-transform hover:scale-110 focus-ring',
+                      isSelected
+                        ? 'border-brand-900 ring-2 ring-brand-900/25 dark:border-sky-400 dark:ring-sky-400/30'
+                        : 'border-white shadow-sm dark:border-slate-900'
+                    )}
+                    style={{ backgroundColor: variant.hex }}
+                  />
+                );
+              })}
+              {colorLabel && (
+                <span className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:text-xs">
+                  {colorLabel}
+                </span>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="flex shrink-0 items-center">
+                <span
+                  className="z-10 h-4 w-4 rounded-full border-2 border-white shadow-sm dark:border-slate-900 sm:h-5 sm:w-5"
+                  style={{ backgroundColor: product.primaryColor.hex }}
+                  title={product.primaryColor.name}
+                />
+                {product.secondaryColor.name && (
+                  <span
+                    className="-ms-1.5 h-4 w-4 rounded-full border-2 border-white shadow-sm dark:border-slate-900 sm:-ms-2 sm:h-5 sm:w-5"
+                    style={{ backgroundColor: product.secondaryColor.hex }}
+                    title={product.secondaryColor.name}
+                  />
+                )}
+              </div>
+              {colorLabel && (
+                <span className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:text-xs">
+                  {colorLabel}
+                </span>
+              )}
+            </>
           )}
         </div>
 

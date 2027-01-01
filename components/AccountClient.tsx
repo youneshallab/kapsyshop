@@ -89,7 +89,7 @@ export default function AccountClient({
             id, order_number, tracking_code, full_name, phone, city, address, comment,
             payment_method, subtotal, shipping, total, status, carrier_name, tracking_url,
             created_at, shipped_at, delivered_at,
-            order_items ( id, product_id, product_name, product_image, unit_price, quantity, line_total )
+            order_items ( id, product_id, product_name, product_image, selected_color, unit_price, quantity, line_total )
           `
           )
           .eq('user_id', uid)
@@ -687,6 +687,7 @@ export default function AccountClient({
                             </p>
                             <p className="text-xs text-slate-500 dark:text-slate-400">
                               {item.quantity} × {formatPrice(item.unit_price, locale)}
+                              {item.selected_color ? ` · ${item.selected_color}` : ''}
                             </p>
                           </div>
                           <p className="text-sm font-bold text-brand-900 dark:text-sky-300">

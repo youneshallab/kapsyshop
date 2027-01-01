@@ -280,6 +280,7 @@ export default function TrackOrderClient({
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {item.quantity} × {formatPrice(Number(item.unit_price), locale)}
+                      {item.selected_color ? ` · ${item.selected_color}` : ''}
                     </p>
                   </div>
                   <p className="text-sm font-bold text-brand-900 dark:text-sky-300">

@@ -11,8 +11,6 @@ export const SITE_CONFIG = {
   currency: 'MAD',
   freeShippingThreshold: 500,
   shippingFee: 30,
-  bankBeneficiary: 'KAPSY',
-  bankRib: 'RIB123456789123456789',
 } as const;
 
 export const INFO_NAV_SLUGS = [

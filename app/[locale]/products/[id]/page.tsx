@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { isValidLocale, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { getFilterGroups, getProductById, getProducts } from '@/lib/supabase';
+import { getCategories, getFilterGroups, getProductById, getProducts } from '@/lib/supabase';
+import { getProductDescription, getProductName } from '@/lib/utils';
 import ProductDetailClient from '@/components/ProductDetailClient';
 
 export const revalidate = 300;
@@ -24,12 +25,16 @@ export async function generateMetadata({
     };
   }
 
+  const title = getProductName(product, resolvedLocale);
+  const description =
+    getProductDescription(product, resolvedLocale) || dict.meta.productsDescription;
+
   return {
-    title: `${product.name} | Kapsy Shop`,
-    description: product.description || dict.meta.productsDescription,
+    title: `${title} | Kapsy Shop`,
+    description,
     openGraph: product.images[0]
       ? {
-          images: [{ url: product.images[0].url, alt: product.name }],
+          images: [{ url: product.images[0].url, alt: title }],
         }
       : undefined,
   };
@@ -43,9 +48,10 @@ export default async function ProductDetailPage({
   const { locale, id } = await params;
   const resolvedLocale: Locale = isValidLocale(locale) ? locale : 'fr';
   const dict = getDictionary(resolvedLocale);
-  const [product, allProducts, filterGroups] = await Promise.all([
+  const [product, allProducts, categories, filterGroups] = await Promise.all([
     getProductById(id),
     getProducts(),
+    getCategories(),
     getFilterGroups(),
   ]);
 
@@ -72,8 +78,8 @@ export default async function ProductDetailPage({
   const relatedProducts = allProducts
     .filter((p) => p.id !== product.id)
     .sort((a, b) => {
-      const aSame = a.category === product.category ? 0 : 1;
-      const bSame = b.category === product.category ? 0 : 1;
+      const aSame = a.categoryId === product.categoryId || a.category === product.category ? 0 : 1;
+      const bSame = b.categoryId === product.categoryId || b.category === product.category ? 0 : 1;
       return aSame - bSame;
     })
     .slice(0, 4);
@@ -81,6 +87,7 @@ export default async function ProductDetailPage({
   return (
     <ProductDetailClient
       product={product}
+      categories={categories}
       filterGroups={filterGroups}
       relatedProducts={relatedProducts}
       locale={resolvedLocale}

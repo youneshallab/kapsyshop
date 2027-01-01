@@ -17,7 +17,7 @@ async function OrdersData({ initialQuery }: { initialQuery: string }) {
       id, order_number, tracking_code, full_name, phone, city, address, comment,
       payment_method, subtotal, shipping, total, status, carrier_name, tracking_url,
       internal_notes, created_at,
-      order_items ( id, product_id, product_name, product_image, unit_price, quantity, line_total )
+      order_items ( id, product_id, product_name, product_image, selected_color, unit_price, quantity, line_total )
     `
     )
     .order('created_at', { ascending: false });
